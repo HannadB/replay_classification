@@ -1,0 +1,37 @@
+Installation guide:
+
+open a terminal window (Linux) or an Anaconda prompt (windows)
+
+Create a new environment with all the necessary packages:
+
+>> conda create -n replay python=3.7
+
+>> conda activate replay
+
+>> conda install --name replay spyder -c conda-forge
+
+>> pip install pybind11
+>> pip install regex
+>> pip install seaborn
+>> pip install networkx
+>> pip install filterpy
+>> pip install matplotlib_venn
+
+>> cd path/to/replay_classification
+>> python setup.py build_ext --inplace
+>> pip install -e .
+
+To run the analyses in Spyder:
+>> spyder
+
+- open the spyder project (Projects > Open project > replay_classification )
+
+the folder data/replay_classification contains the 500 decoded events and the scoring of the classification methods
+use compare_shuffles and compare_methods to compare and plot the differences/overlap between the methods
+
+to run the classifications again or on a different dataset,
+use classification_correlatedrandomwalk / classification_linear_isotonic / classification_manual
+
+config.yaml has some metadata about the original recordings
+
+decodingsettings.yaml contains the settings that were used for decoding and trajectory fitting with the correlated random walk

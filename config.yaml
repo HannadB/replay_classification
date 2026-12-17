@@ -1,0 +1,104 @@
+Marnix:
+  topfolder: 'data/' #'/mnt/fk-fileserver/Project_PFC_tetrodes/'
+  Alldates: ['1jul','2jul','3jul','4jul','5jul','6jul','7jul','8jul','9jul','10jul','11jul','12jul','15jul','16jul','17jul','18jul','19jul','22jul','23jul','24jul']
+  AlldatesInitial: ['1jul','2jul','3jul']
+  AlldatesReversal: ['4jul','5jul','6jul']
+  AlldatesSetshift: ['7jul','8jul','9jul','10jul','11jul','12jul','15jul','16jul']
+  AlldatesSecondReversal: ['17jul','18jul','19jul','22jul','23jul','24jul']
+  channames_HC: ['TT9_1','TT9_2','TT9_3','TT9_4','TT11_1','TT11_2','TT11_3','TT11_4','TT12_1','TT12_2','TT12_3','TT12_4','TT13_1','TT13_2','TT13_3','TT13_4','TT14_1','TT14_2','TT14_3','TT14_4','TT15_1','TT15_2','TT15_3','TT15_4','TT16_1','TT16_2','TT16_3','TT16_4','TT17_1','TT17_2','TT17_3','TT17_4','TT18_1','TT18_2','TT18_3','TT18_4','TT19_1','TT19_2','TT19_3','TT19_4','TT20_1','TT20_2','TT20_3','TT20_4','TT21_1','TT21_2','TT21_3','TT21_4','TT23_1','TT23_2','TT23_3','TT23_4','TT24_1','TT24_2','TT24_3','TT24_4']
+  channames_ripples: ['TT13_1','TT13_2','TT13_3','TT13_4'] #the best channels to detect ripples on
+  channames_ripples_SW: ['TT24_1','TT24_2','TT24_3','TT24_4'] #the most positive sharp-waves
+  channames_ACC: ['TT2_3']
+  channames_ILC: ['TT4_1']
+  channames_M: ['TT7_1']
+  #channames_PFC: ['TT1_1','TT1_2','TT1_3','TT1_4','TT2_1','TT2_2','TT2_3','TT2_4','TT3_1','TT3_2','TT3_3','TT3_4','TT4_1','TT4_2','TT4_3','TT4_4','TT5_1','TT5_2','TT5_3','TT5_4']
+  channames_PFC: ['TT1_1','TT2_1','TT3_1','TT4_1','TT5_1']
+  channames_PFC_short: ['TT5_3']
+  Decodingdates: ['1jul','2jul','3jul','4jul','5jul','6jul','7jul','8jul','9jul','10jul','11jul','12jul','15jul','16jul','17jul','18jul','19jul','22jul','23jul','24jul'] #copy of all dates (all dates have good decoding)
+  Allrules: ['Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm2','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots']
+  presleep: [30,30,30,30,30,30,30,30,50,30,30,30,30,30,30,30,0,30,0,0]
+  postsleep: [30,30,30,60,60,60,60,60,30,60,60,60,60,30,60,45,0,60,0,0]
+  fs: 32000
+
+Bart:
+  topfolder: 'data/' #'/mnt/fk-fileserver/Project_PFC_tetrodes/'
+  Alldates: ['16jul','17jul','18jul','19jul','22jul','23jul','24jul','25jul2','26jul']
+  AlldatesSetshift: ['16jul','17jul','18jul','19jul','22jul','23jul','24jul']
+  AlldatesReversal: ['25jul2','26jul']
+  channames_HC: ['TT10_1','TT13_1','TT18_1','TT19_1','TT20_1','TT21_1','TT24_1']
+  channames_ripples: ['TT21_1','TT21_2','TT21_3','TT21_4'] #the best channels to detect ripples on
+  channames_ripples_SW: ['TT20_1','TT20_2','TT20_3','TT20_4'] #the most positive sharp waves
+  #channames_PFC: ['TT2_3','TT2_4','TT3_1','TT3_2','TT3_3','TT3_4','TT4_1','TT4_2','TT4_3','TT4_4','TT5_1','TT5_2','TT5_3','TT5_4','TT6_1','TT6_2','TT6_3','TT6_4']
+  channames_PFC: ['TT2_3','TT3_1','TT4_1','TT5_1','TT6_1']
+  channames_PFC_short: ['TT5_3'] #['TT2_1','TT3_1','TT4_1','TT5_1','TT6_1'],
+  channames_ACC: ['TT5_1','TT6_1'] #location not confirmed -- based on depth
+  channames_PLC: ['TT3_1','TT4_1'] 
+  channames_ILC: ['TT1_1','TT2_1']
+  Decodingdates: ['16jul','17jul','18jul','19jul','22jul','23jul','24jul','25jul2','26jul']  #copy of all dates (all dates have good decoding)
+  Allrules: ['Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Allo-Arm4'] #no data of   allo-arm4, but just to know that this came last (and the first rule was allo-arm2)
+  presleep: [30,30,30,30,30,30,30,0,25]
+  postsleep: [30,60,60,30,60,60,30,60,0]
+  fs: 32000
+
+Roberto:
+  topfolder: 'data/' #'/mnt/fk-fileserver/Project_PFC_tetrodes/'
+  Alldates: ['2019-11-13_17-01-22','2019-11-14_14-03-01','2019-11-15_15-28-18','2019-11-22_14-56-26','2019-11-23_16-06-20','2019-11-24_15-06-10','2019-11-25_14-49-55','2019-11-26_14-05-04','2019-11-29_10-18-21','2019-11-29_16-21-55','2019-12-02_09-36-48','2019-12-02_17-38-01','2019-12-03_09-47-53','2019-12-03_14-26-11'] #'2019-11-18_15-10-01',  
+                    #'2019-11-27_11-24-51','2019-11-19_14-29-57','2019-11-20_14-25-54','2019-11-21_14-03-15', #there is data of these dates, but no learning happened here
+  AlldatesInitial: ['2019-11-13_17-01-22','2019-11-14_14-03-01','2019-11-15_15-28-18']
+  AlldatesSetshift: ['2019-11-22_14-56-26','2019-11-23_16-06-20','2019-11-24_15-06-10']
+  AlldatesReversal: ['2019-11-25_14-49-55','2019-11-26_14-05-04']
+  AlldatesSecondSetshift: ['2019-11-29_10-18-21','2019-11-29_16-21-55','2019-12-02_09-36-48','2019-12-02_17-38-01','2019-12-03_09-47-53','2019-12-03_14-26-11']
+  channames_HC: ['TT9_1','TT10_1','TT13_1','TT14_1','TT15_1','TT18_1','TT19_1','TT20_1','TT11_1','TT12_1','TT17_1','TT21_1','TT23_1','TT24_1']
+  channames_ripples: ['TT18_1','TT18_2','TT18_3','TT18_4'] #in session2019-11-29_16-21-55, trial 15,16 and 23 have slighlty shorter lengths when opening TT15_2 and TT15_3
+  channames_ripples_SW:  ['TT19_1','TT19_2','TT19_3','TT19_4'] #the most positive sharp-waves
+  #channames_PFC: ['TT1_1','TT1_2','TT1_3','TT1_4','TT2_1','TT2_2','TT2_3','TT2_4','TT3_1','TT3_2','TT3_3','TT3_4','TT4_1','TT4_2','TT4_3','TT4_4']
+  channames_PFC: ['TT1_1','TT2_1','TT3_1','TT4_1']
+  channames_PFC_short: ['TT1_3']
+  channames_ACC: ['TT3_1','TT4_1']
+  channames_PLC: ['TT2_1','TT2_2','TT2_3','TT2_4']
+  channames_ILC: ['TT1_1'] #entry point localized but tip not
+  Decodingdates: ['2019-11-13_17-01-22','2019-11-14_14-03-01','2019-11-15_15-28-18','2019-11-22_14-56-26','2019-11-23_16-06-20','2019-11-24_15-06-10','2019-11-25_14-49-55','2019-11-26_14-05-04','2019-11-29_10-18-21','2019-11-29_16-21-55','2019-12-02_09-36-48','2019-12-02_17-38-01','2019-12-03_09-47-53','2019-12-03_14-26-11'] #copy of all dates (all dates have good decoding)
+  Allrules: ['Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines']
+  presleep: [30,30,30,30,0,0,30,0,30,30,30,30,30,30]
+  postsleep: [30,30,30,30,0,0,30,0,30,30,30,30,30,30]
+  fs: 32000
+  
+Pete:
+  topfolder: 'data/' #'/mnt/fk-fileserver/Project_PFC_tetrodes/'
+  Alldates: ['5apr1','5apr2','6apr','8apr','9apr','10apr1','10apr2','11apr2'] #,'12apr' #no learning on '4apr','11apr1','12apr'
+  AlldatesReversal: ['5apr1','5apr2','6apr','8apr','9apr','10apr1']
+  AlldatesSetshift: ['10apr2']
+  AlldatesSecondReversal: ['11apr2']
+  channames_HC: ['TT9_1','TT10_1','TT11_1','TT12_1','TT13_1','TT14_1','TT15_1','TT17_1','TT22_1']
+  channames_ripples: ['TT17_1','TT17_2','TT17_3','TT17_4'] #17 seems like the best one, but none are super clear actually
+  channames_ripples_SW: ['TT14_1','TT14_2','TT14_3','TT14_4'] #the most positive sharp-waves ['TT13_1','TT13_2','TT13_3','TT13_4'],  #
+  #channames_PFC: [ 'TT3_1','TT3_3','TT3_4','TT4_1','TT4_2','TT4_3','TT4_4','TT5_1','TT5_2','TT5_3','TT5_4','TT6_1','TT6_2','TT6_3','TT6_4','TT7_1','TT7_2','TT7_3','TT7_4','TT8_1','TT8_2','TT8_3','TT8_4']
+  channames_PFC: [ 'TT3_1','TT4_1','TT5_1','TT6_1','TT7_1','TT8_1']
+  channames_PFC_short: ['TT3_1']
+  channames_ACC: ['TT5_1','TT6_1','TT7_1','TT8_1'] #location not confirmed -- based on depth
+  channames_PLC: ['TT3_1']
+  channames_ILC: ['TT4_1'] 
+  Decodingdates: ['10apr2','11apr2'] 
+  Allrules: ['Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm2']
+  presleep: [30,0,0,30,30,30,30,30]
+  postsleep: [30,0,0,30,20,30,30,0]
+  fs: 32000
+
+George:
+  topfolder: 'data/' #'/mnt/fk-fileserver/Project_PFC_tetrodes/'
+  Alldates: ['2018-12-17','2018-12-18','2018-12-19','2018-12-20','2018-12-21']
+  AlldatesSetshift: ['2018-12-17','2018-12-18']
+  AlldatesReversal: ['2018-12-19']
+  AlldatesSecondSetshift: ['2018-12-20','2018-12-21']
+  channames_ripples: ['TT17_1','TT17_2','TT17_3','TT17_4'] #best channel for ripples
+  channames_ripples_SW: ['TT17_1','TT17_2','TT17_3','TT17_4'] # the most positive sharp-waves
+  channames_HC:  ['TT9_1','TT9_2','TT9_3','TT9_4','TT10_1','TT10_2','TT10_3','TT10_4','TT11_1','TT11_2','TT11_3','TT11_4','TT12_1','TT12_2','TT12_3','TT12_4','TT13_1','TT13_2','TT13_3','TT13_4','TT14_1','TT14_2','TT14_3','TT14_4','TT15_1','TT15_2','TT15_3','TT15_4','TT17_1','TT17_2','TT17_3','TT17_4','TT19_1','TT19_2','TT19_3','TT19_4']
+  #channames_PFC: ['TT2_1','TT2_2','TT2_3','TT2_4','TT3_1','TT3_2','TT3_3','TT3_4', 'TT4_1','TT4_2','TT4_3','TT4_4','TT5_1','TT5_2','TT5_3','TT5_4','TT6_1','TT6_2','TT6_3','TT6_4','TT7_1','TT7_2','TT7_3','TT7_4']
+  channames_PFC: ['TT2_1','TT3_1','TT4_1','TT5_1','TT6_1','TT7_1']
+  channames_PFC_short: ['TT2_2'] #clearly modulated but amplitude goes down instead of up
+  channames_ACC: ['TT4_1','TT4_2','TT4_3','TT4_4']
+  Decodingdates: [] #border case: '2018-12-21' = 20.2 cm
+  Allrules: ['Allo-Arm4','Allo-Arm4','Allo-Arm2','Cue-Lines','Cue-Lines']
+  presleep: [30,30,30,30,30]
+  postsleep: [30,30,30,30,30]
+  fs: 32000
