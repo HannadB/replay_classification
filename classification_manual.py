@@ -6,8 +6,8 @@ Created on Mon Jan  9 17:20:36 2023
 @author: hanna
 """
 
-import pickle
 import matplotlib.pyplot as plt
+import utilities
 
 #%% Do the manual scoring
 
@@ -19,10 +19,9 @@ Ndecodedripples = 500
 Manual_score = []
 
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
-        replay = replay_segments['posteriors']
-        timebins = replay_segments['time_segments']
+    replay_segments = utilities.load_decoded_ripple(N)
+    replay = replay_segments['posteriors']
+    timebins = replay_segments['time_segments']
     
     plt.figure(dpi=400)
     plt.title('ripple '+str(N))
@@ -36,7 +35,6 @@ for N in range(Ndecodedripples):
         Manual_score.append(False)  
         
     #save after each ripple in case it crashes    
-    with open(save_folder+"manual_scoring.pkl", "wb") as file:
-        pickle.dump(Manual_score, file)
+    utilities.save_results("manual_scoring", Manual_score)
             
     

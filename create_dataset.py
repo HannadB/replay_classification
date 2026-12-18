@@ -35,7 +35,7 @@ indextype='awake' #can also be ITI or sleep
 Maxripples = 50 #Max number of ripples to extract for each session
 Ndecodedripples = 500
 
-save_folder = 'data/replay_classification/'
+save_folder = 'data/'
 
 region='HC'
 settings = utilities.get_decodingsettings(region)
@@ -140,10 +140,31 @@ for A,animal in enumerate(animals):
                                 "indextype": indextype,
                                 "total_ripples": len(ripple_segments)}
             
-            with open(save_folder+"decodedripple"+str(N)+".pkl", "wb") as file:
-                pickle.dump(dictionary_data, file)
+            utilities.save_decoded_ripple(N, dictionary_data)
                 
             N+=1
             
             if N==Ndecodedripples:
                 break
+            
+#%% Take the 500 saved .pkl files, and save them in one .h5 file instead
+import h5py
+
+filename = save_folder+"decoded_ripples.h5"
+
+def save_decoded_ripple(N, data, filename):
+    with h5py.File(filename, "a") as f:
+        if str(N) in f.require_group("decodedripples"):
+            del f["decodedripples"][str(N)]
+        group = f["decodedripples"].create_group(str(N))
+        for key, value in data.items():
+            if isinstance(value, dict):
+                group.create_group(key).attrs.update(value)
+            elif key == "time_segments" or np.ndim(value) > 0:
+                group.create_dataset(key, data=np.asarray(value))
+            else:
+                group.attrs[key] = value
+                
+for N in range(Ndecodedripples):
+    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
+        utilities.save_decoded_ripple(N, pickle.load(file))

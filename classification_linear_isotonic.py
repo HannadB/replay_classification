@@ -10,7 +10,6 @@ Created on Mon Jan  9 20:41:47 2023
 #general imports
 import numpy as np
 import functools
-import pickle
 #import scipy.stats as scistats
 import matplotlib.pyplot as plt
 
@@ -61,10 +60,9 @@ Nshuffle = traject_options['nshuffles']
 replay=[]
 timebins=[]
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
-        replay.append( replay_segments['posteriors'] )
-        timebins.append( replay_segments['time_segments'] )
+    replay_segments = utilities.load_decoded_ripple(N)
+    replay.append( replay_segments['posteriors'] )
+    timebins.append( replay_segments['time_segments'] )
 
 #define shuffle functions
 population = np.concatenate(replay, axis=0) # concatenate all posteriors
@@ -111,23 +109,19 @@ for N in range(Ndecodedripples):
     vars()[method+'_linefits'].append( plottedline )  
     
     #save these pvalues in the decoded ripples files
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
+    replay_segments = utilities.load_decoded_ripple(N)
     #add the p-values    
     replay_segments[method+'_pvalue_pseudo']=vars()['pval_time']
     replay_segments[method+'_pvalue_armsflip']=vars()['pval_space']
     #save
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "wb") as file:
-        pickle.dump(replay_segments, file)
+    utilities.save_decoded_ripple(N, replay_segments)
         
     print('Ripple '+str(N)+' done')
     
 #save the scoring and the linefits
-with open(save_folder+method+"_scoring.pkl", "wb") as file:
-    pickle.dump(vars()[method+'_score'], file)
+utilities.save_results(method+"_scoring", vars()[method+'_score'])
     
-with open(save_folder+method+"_linefits.pkl", "wb") as file:
-    pickle.dump(vars()[method+'_linefits'], file)
+utilities.save_results(method+"_linefits", vars()[method+'_linefits'])
     
 #%% plot some shuffle histogram examples
 

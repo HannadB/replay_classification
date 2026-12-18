@@ -11,7 +11,6 @@ Created on Mon Jan  9 21:09:06 2023
 #general imports
 import matplotlib.pyplot as plt
 from matplotlib_venn import venn2
-import pickle
 import numpy as np
 import yaml
 
@@ -64,8 +63,7 @@ plotexamples=False
 plotratemaps=False
 plotpfc=True
 
-with open(save_folder+method1+"_scoring.pkl", "rb") as file:
-    scoring1 = np.hstack( pickle.load(file) )
+scoring1 = np.hstack( utilities.load_results(method1+"_scoring") )
 
 for M in range(len(methods2)):
     
@@ -74,8 +72,7 @@ for M in range(len(methods2)):
     color1 = allcolors[ int(np.flatnonzero(np.hstack(allmethods)==method1)) ]
     color2 = allcolors[ int(np.flatnonzero(np.hstack(allmethods)==method2)) ]
     
-    with open(save_folder+method2+"_scoring.pkl", "rb") as file:
-        scoring2 = np.hstack( pickle.load(file) )
+    scoring2 = np.hstack( utilities.load_results(method2+"_scoring") )
     
     plt.figure(dpi=400)
     plt.title('Overlap '+method1+' vs '+method2+' scoring')
@@ -89,8 +86,7 @@ for M in range(len(methods2)):
         
         allpfc = []
         for N in range(Ndecodedripples):
-            with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-                 allpfc.append( pickle.load(file)["pfc_amp"] )
+            allpfc.append( utilities.load_decoded_ripple(N)["pfc_amp"] )
                          
         replaytypes= ['scoring1','scoring2','overlap','none']
         methods = [method1,method2,'overlap','none']
@@ -122,12 +118,10 @@ for M in range(len(methods2)):
     if plotexamples:
         #open the fitted lines
         if method1!='manual':
-            with open(save_folder+method1+"_linefits.pkl", "rb") as file:
-                linefits1 = pickle.load(file)
+            linefits1 = utilities.load_results(method1+"_linefits")
                 
         if method2!='manual':
-            with open(save_folder+method2+"_linefits.pkl", "rb") as file:
-                linefits2 = pickle.load(file)
+            linefits2 = utilities.load_results(method2+"_linefits")
                 
         exampletitles = ['Both methods agree',
                           method1+': no, '+method2+': yes',
@@ -145,10 +139,9 @@ for M in range(len(methods2)):
             
             for N in range(Nexamples):
                 
-                with open(save_folder+"decodedripple"+str(findexamples[N])+".pkl", "rb") as file:
-                    replay_segments= pickle.load(file)
-                    replay = replay_segments['posteriors']
-                    timebins = replay_segments['time_segments']
+                replay_segments = utilities.load_decoded_ripple(findexamples[N])
+                replay = replay_segments['posteriors']
+                timebins = replay_segments['time_segments']
                 
                 time_vector = timebins.center - timebins.start[0] #np.arange(0,replay.shape[0]+1) * settings['decode_bin_replay']
                 timeextent = replay.shape[0] * settings['decode_bin_replay']
@@ -187,10 +180,9 @@ groupvars = ['all','unique'] #'all' or 'unique' look at all classifications or l
 replay=[]
 timebins=[]
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
-        replay.append( replay_segments['posteriors'] )
-        timebins.append( replay_segments['time_segments'] )
+    replay_segments = utilities.load_decoded_ripple(N)
+    replay.append( replay_segments['posteriors'] )
+    timebins.append( replay_segments['time_segments'] )
         
 allmethods = ['PF','linear','isotonic','manual']
 characteristics = ['multiple directions','multiple speeds',
@@ -205,14 +197,12 @@ for m in allmethods:
         print('looking at '+groupvar+' classifications')
         
         #load the classifications
-        with open(save_folder+m+"_scoring.pkl", "rb") as file:
-            scoring = np.hstack( pickle.load(file) )
+        scoring = np.hstack( utilities.load_results(m+"_scoring") )
         #load the line fits
         if m=='manual': #for the manual classifications, take the MAP estimates as the fitted line
             linefits = [ np.argmax(replay[N],axis=1) for N in range(Ndecodedripples) ]
         else:
-            with open(save_folder+m+"_linefits.pkl", "rb") as file:
-                linefits = pickle.load(file)
+            linefits = utilities.load_results(m+"_linefits")
                 
                 
         #first get the characteristics for all classifications        
@@ -225,8 +215,7 @@ for m in allmethods:
             allothermethods = [allmethods[index] for index in np.flatnonzero(np.hstack(allmethods)!=m)]
             otherscoring=[]
             for om in allothermethods:
-                with open(save_folder+om+"_scoring.pkl", "rb") as file:
-                    otherscoring.append( np.hstack( pickle.load(file) ) )
+                otherscoring.append( np.hstack( utilities.load_results(om+"_scoring") ) )
             
             notfound = np.flatnonzero( np.sum(np.vstack(otherscoring),axis=0) == 0 )
             
@@ -272,21 +261,17 @@ method2 = 'linear' #,'linear' or 'isotonic'
 plotexamples=True
 plotratemaps=True
 
-with open(save_folder+method1+"_scoring.pkl", "rb") as file:
-    scoring1 = np.hstack( pickle.load(file) )
+scoring1 = np.hstack( utilities.load_results(method1+"_scoring") )
 
-with open(save_folder+method2+"_scoring.pkl", "rb") as file:
-    scoring2 = np.hstack( pickle.load(file) )
+scoring2 = np.hstack( utilities.load_results(method2+"_scoring") )
         
 color1 = allcolors[ int(np.flatnonzero(np.hstack(allmethods)==method1)) ]
 color2 = allcolors[ int(np.flatnonzero(np.hstack(allmethods)==method2)) ]
 
 #load the fitted lines
-with open(save_folder+method1+"_linefits.pkl", "rb") as file:
-    linefits1 = pickle.load(file)
+linefits1 = utilities.load_results(method1+"_linefits")
     
-with open(save_folder+method2+"_linefits.pkl", "rb") as file:
-    linefits2 = pickle.load(file)
+linefits2 = utilities.load_results(method2+"_linefits")
             
 exampletitles = ['Both methods agree']
 agreements = [True,True]
@@ -307,10 +292,9 @@ for N in findexamples:
             print("line data outside of vector")
             continue
         
-        with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-            replay_segments= pickle.load(file)
-            replay = replay_segments['posteriors']
-            timebins = replay_segments['time_segments']
+        replay_segments = utilities.load_decoded_ripple(N)
+        replay = replay_segments['posteriors']
+        timebins = replay_segments['time_segments']
         
         time_vector = timebins.center - timebins.start[0] #np.arange(0,replay.shape[0]+1) * settings['decode_bin_replay']
         timeextent = replay.shape[0] * settings['decode_bin_replay']

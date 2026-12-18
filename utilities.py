@@ -17,6 +17,55 @@ import fklab.signals.filter.filter as fklabfilter
 import fklab.radon.radon as radon
 import fklab.geometry
 
+# All decoded ripples and classification results are stored in one HDF5 file:
+#   /decodedripples/<N>/   one group per decoded ripple (arrays as datasets, numbers as attributes,
+#                          the metadata dict as attributes of the subgroup 'metadata')
+#   /results/<name>        classification results, e.g. 'PF_scoring' or 'linear_linefits'
+DATAFILE = "data/replay_classification/decoded_ripples.h5"
+
+def save_decoded_ripple(N, data, filename=DATAFILE):
+    with h5py.File(filename, "a") as f:
+        if str(N) in f.require_group("decodedripples"):
+            del f["decodedripples"][str(N)]
+        group = f["decodedripples"].create_group(str(N))
+        for key, value in data.items():
+            if isinstance(value, dict):
+                group.create_group(key).attrs.update(value)
+            elif key == "time_segments" or np.ndim(value) > 0:
+                group.create_dataset(key, data=np.asarray(value))
+            else:
+                group.attrs[key] = value
+
+def load_decoded_ripple(N, filename=DATAFILE):
+    import fklab.segments
+    with h5py.File(filename, "r") as f:
+        group = f["decodedripples"][str(N)]
+        data = {key: group[key][()] if isinstance(group[key], h5py.Dataset)
+                else {k: (v.decode() if isinstance(v, bytes) else v) for k, v in group[key].attrs.items()}
+                for key in group}
+        data.update(group.attrs)
+    data["time_segments"] = fklab.segments.Segment(data["time_segments"])
+    return data
+
+def save_results(name, data, filename=DATAFILE):
+    with h5py.File(filename, "a") as f:
+        results = f.require_group("results")
+        if name in results:
+            del results[name]
+        if name.endswith("_linefits"): #one line fit per decoded ripple, of different lengths
+            group = results.create_group(name)
+            for N, linefit in enumerate(data):
+                group.create_dataset(str(N), data=np.asarray(linefit))
+        else:
+            results.create_dataset(name, data=np.hstack(data))
+
+def load_results(name, filename=DATAFILE):
+    with h5py.File(filename, "r") as f:
+        result = f["results"][name]
+        if isinstance(result, h5py.Group):
+            return [result[str(N)][()] for N in range(len(result))]
+        return result[()]
+
 def get_folder(date, params, animal):
     folder = params['topfolder']+'Alldata'+animal+'/' 
     

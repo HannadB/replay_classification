@@ -10,7 +10,6 @@ Created on Mon Jan  9 20:41:47 2023
 
 #general imports
 import numpy as np
-import pickle
 import scipy.stats as scistats
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -43,11 +42,10 @@ PF_linefits=[]
 PF_score = []
 
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
-        modeled_posterior = replay_segments["modeled_posterior"]
-        pvalue_armsflip = replay_segments["pvalue_armsflip"]
-        pvalue_pseudo = replay_segments["pvalue_pseudo"]
+    replay_segments = utilities.load_decoded_ripple(N)
+    modeled_posterior = replay_segments["modeled_posterior"]
+    pvalue_armsflip = replay_segments["pvalue_armsflip"]
+    pvalue_pseudo = replay_segments["pvalue_pseudo"]
     
     #combine pvalues
     significant = utilities.combine_pvalues( [pvalue_armsflip,pvalue_pseudo], pvalmeth=pvalmeth,alpha=alpha)[1]
@@ -55,11 +53,9 @@ for N in range(Ndecodedripples):
     PF_score.append( significant )
     PF_linefits.append( np.argmax(modeled_posterior,axis=1) )
 
-with open(save_folder+"PF_scoring.pkl", "wb") as file:
-    pickle.dump(PF_score, file)
+utilities.save_results("PF_scoring", PF_score)
     
-with open(save_folder+"PF_linefits.pkl", "wb") as file:
-    pickle.dump(PF_linefits, file)
+utilities.save_results("PF_linefits", PF_linefits)
 
 
 #%% Or, For each dedoded ripple, save the replay classification according to the particle filter approach
@@ -70,10 +66,9 @@ with open(save_folder+"PF_linefits.pkl", "wb") as file:
 replay=[]
 timebins=[]
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        replay_segments= pickle.load(file)
-        replay.append( replay_segments['posteriors'] )
-        timebins.append( replay_segments['time_segments'] )
+    replay_segments = utilities.load_decoded_ripple(N)
+    replay.append( replay_segments['posteriors'] )
+    timebins.append( replay_segments['time_segments'] )
         
 #% load maze constructed during decoding
 mazeloc = save_folder+"/maze.yaml"
@@ -140,11 +135,9 @@ s = 'pseudo x arms and flip'
 PF_score = shuffle_stats['significant'][s][m]
 PF_linefits = [ fit_result[R].peaks for R in range(len(replay)) ]
 
-with open(save_folder+"PF_scoring.pkl", "wb") as file:
-    pickle.dump(PF_score, file)
+utilities.save_results("PF_scoring", PF_score)
     
-with open(save_folder+"PF_linefits.pkl", "wb") as file:
-    pickle.dump(PF_linefits, file)
+utilities.save_results("PF_linefits", PF_linefits)
     
     
 #%% plot the maze representation

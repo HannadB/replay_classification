@@ -11,7 +11,6 @@ Created on Mon Jan  9 21:09:06 2023
 #general imports
 import matplotlib.pyplot as plt
 from matplotlib_venn import venn2
-import pickle
 import numpy as np
 import functools
 
@@ -54,10 +53,9 @@ plotpfc = True
 scoring1=np.empty(Ndecodedripples) #pseudo shuffle
 scoring2=np.empty(Ndecodedripples) #arms and flip shuffle
 for N in range(Ndecodedripples):
-    with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-        decodedripple = pickle.load(file)
-        scoring1[N] = True if decodedripple["pvalue_pseudo"]<alpha else False
-        scoring2[N] = True if decodedripple["pvalue_armsflip"]<alpha else False
+    decodedripple = utilities.load_decoded_ripple(N)
+    scoring1[N] = True if decodedripple["pvalue_pseudo"]<alpha else False
+    scoring2[N] = True if decodedripple["pvalue_armsflip"]<alpha else False
 
 colors = ['steelblue','darkkhaki'] #,'paleturquoise','white']
 methods = ['time','spatial'] #,'overlap','none']
@@ -87,10 +85,9 @@ if plotexamples:
         
         for N in range(Nexamples):
             
-            with open(save_folder+"decodedripple"+str(findexamples[N])+".pkl", "rb") as file:
-                replay_segments= pickle.load(file)
-                replay = replay_segments['posteriors']
-                timebins = replay_segments['time_segments']
+            replay_segments = utilities.load_decoded_ripple(findexamples[N])
+            replay = replay_segments['posteriors']
+            timebins = replay_segments['time_segments']
 
             time_vector = timebins.center - timebins.start[0] #np.arange(0,replay.shape[0]+1) * settings['decode_bin_replay']
             timeextent = replay.shape[0] * settings['decode_bin_replay']
@@ -125,9 +122,8 @@ if getaverages:
         
         for N in range(len(findexamples)):
             
-            with open(save_folder+"decodedripple"+str(findexamples[N])+".pkl", "rb") as file:
-                replay_segments= pickle.load(file)
-                replay = replay_segments['posteriors']
+            replay_segments = utilities.load_decoded_ripple(findexamples[N])
+            replay = replay_segments['posteriors']
             
             MAPs.append( np.mean(np.max(replay,axis=1)) )
         
@@ -141,8 +137,7 @@ if plotpfc:
     
     allpfc = []
     for N in range(Ndecodedripples):
-        with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-             allpfc.append( pickle.load(file)["pfc_amp"] )
+        allpfc.append( utilities.load_decoded_ripple(N)["pfc_amp"] )
     
     #plot the pfc modulation
     fig,ax = utilities.plot_pfc(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
@@ -166,10 +161,9 @@ for pvalmeth in pvalmeths:
     scoring1 = []
     
     for N in range(Ndecodedripples):
-        with open(save_folder+"decodedripple"+str(N)+".pkl", "rb") as file:
-            replay_segments= pickle.load(file)
-            pvalue_armsflip = replay_segments["pvalue_armsflip"]
-            pvalue_pseudo = replay_segments["pvalue_pseudo"]
+        replay_segments = utilities.load_decoded_ripple(N)
+        pvalue_armsflip = replay_segments["pvalue_armsflip"]
+        pvalue_pseudo = replay_segments["pvalue_pseudo"]
         
         #combine pvalues
         significant = utilities.combine_pvalues( [pvalue_armsflip,pvalue_pseudo], pvalmeth=pvalmeth,alpha=alpha)
