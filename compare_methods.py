@@ -23,11 +23,13 @@ import fklab.decode_tools
 import utilities
 
 #%% settings
-save_folder = 'data/replay_classification/' #folder containing the decoded events
 
 pvalmeth = 'both' #method to combine p-values
 alpha = 0.05 #alpha for determining statistical significance
-Ndecodedripples = 500 #the amount of decoded ripples to analyze
+Ndecodedripples = 500 #the number of decoded ripples to analyze (max 500)
+
+savefigs = True
+figurefolder = "figures/"
 
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
@@ -44,7 +46,7 @@ pfc_settings['time'] = xtemp
 pfc_settings['zerobins'] = zerobins
 
 # load maze constructed during decoding
-mazeloc = save_folder+"/maze.yaml"
+mazeloc = "configs/maze.yaml"
 with open(mazeloc, "r") as file: 
     graph_maze = yaml.unsafe_load(file)
 
@@ -79,6 +81,8 @@ for M in range(len(methods2)):
     venn2([set(np.flatnonzero(scoring1)), set(np.flatnonzero(scoring2))],set_colors=(color1,color2), 
       set_labels = ("",""), #(method1,method2),
       alpha=0.75)
+    if savefigs:
+        plt.savefig(figurefolder+"Fig_6_overlap_"+M+".svg")
     plt.show()
     
     """ plotting the mpfc modulation """
@@ -95,6 +99,8 @@ for M in range(len(methods2)):
         
         #plot the pfc modulation
         fig,ax = utilities.plot_pfc(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
+        if savefigs:
+            plt.savefig(figurefolder+"Fig_8_"+M+".svg")
         plt.show()
         
         #plot the comparison with the shuffled population
@@ -113,7 +119,9 @@ for M in range(len(methods2)):
             plotalpha = [pplotalpha[p],1]
             
             fig,ax = utilities.plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
-        
+            if savefigs:
+                plt.savefig(figurefolder+"Fig_8_"+M+"stats.svg")
+                
     """ plotting examples of decoded events """        
     if plotexamples:
         #open the fitted lines

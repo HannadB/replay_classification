@@ -14,16 +14,17 @@ import scipy.stats as scistats
 import random
 
 import fklab.signals.filter.filter as fklabfilter
-import fklab.radon.radon as radon
+#import fklab.radon.radon as radon
 import fklab.geometry
 
 # All decoded ripples and classification results are stored in one HDF5 file:
 #   /decodedripples/<N>/   one group per decoded ripple (arrays as datasets, numbers as attributes,
 #                          the metadata dict as attributes of the subgroup 'metadata')
 #   /results/<name>        classification results, e.g. 'PF_scoring' or 'linear_linefits'
-DATAFILE = "data/replay_classification/decoded_ripples.h5"
+filename_decodedripples = "data/decoded_ripples.h5"
+results_folder = "data/results/"
 
-def save_decoded_ripple(N, data, filename=DATAFILE):
+def save_decoded_ripple(N, data, filename=filename_decodedripples):
     with h5py.File(filename, "a") as f:
         if str(N) in f.require_group("decodedripples"):
             del f["decodedripples"][str(N)]
@@ -36,7 +37,7 @@ def save_decoded_ripple(N, data, filename=DATAFILE):
             else:
                 group.attrs[key] = value
 
-def load_decoded_ripple(N, filename=DATAFILE):
+def load_decoded_ripple(N, filename=filename_decodedripples):
     import fklab.segments
     with h5py.File(filename, "r") as f:
         group = f["decodedripples"][str(N)]
@@ -47,7 +48,8 @@ def load_decoded_ripple(N, filename=DATAFILE):
     data["time_segments"] = fklab.segments.Segment(data["time_segments"])
     return data
 
-def save_results(name, data, filename=DATAFILE):
+def save_results(name, data, results_folder=results_folder): 
+    filename = results_folder+name[0:name.find('_')]+".h5"
     with h5py.File(filename, "a") as f:
         results = f.require_group("results")
         if name in results:
@@ -59,7 +61,8 @@ def save_results(name, data, filename=DATAFILE):
         else:
             results.create_dataset(name, data=np.hstack(data))
 
-def load_results(name, filename=DATAFILE):
+def load_results(name, results_folder=results_folder): 
+    filename = results_folder+name[0:name.find('_')]+".h5"
     with h5py.File(filename, "r") as f:
         result = f["results"][name]
         if isinstance(result, h5py.Group):
@@ -79,14 +82,14 @@ def get_folder(date, params, animal):
     
 def get_parameters(animal):
 
-    with open("config.yaml", "r") as file:
-        config = yaml.safe_load(file)
+    with open("configs/config.yaml", "r") as file:
+        config = yaml.unsafe_load(file)
 
     return config[animal]
 
 def get_decodingsettings(region): #HC or PFC
 
-    with open("decodingsettings.yaml", "r") as file:
+    with open("configs/decodingsettings.yaml", "r") as file:
         settings = yaml.unsafe_load(file)
 
     return settings[region]

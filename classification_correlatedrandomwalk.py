@@ -10,8 +10,7 @@ Created on Mon Jan  9 20:41:47 2023
 
 #general imports
 import numpy as np
-import scipy.stats as scistats
-import matplotlib.pyplot as plt
+#import scipy.stats as scistats
 from pathlib import Path
 import functools
 
@@ -26,11 +25,9 @@ import utilities
 
 #%% settings
 
-save_folder = 'data/replay_classification/' #folder containing the decoded events
-
 pvalmeth = 'both' #method to combine p-values
 alpha = 0.05 #alpha for determining statistical significance
-Ndecodedripples = 500 #the amount of decoded ripples to analyze
+Ndecodedripples = 500 #the number of decoded ripples to analyze
 
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
@@ -38,8 +35,8 @@ traject_options = settings['traject_options'] #parameters for the correlated ran
 #%% load the PF classifications from the previously saved fitting results
 
 # load pvalues and line fits
-PF_linefits=[]
-PF_score = []
+crw_linefits=[]
+crw_score = []
 
 for N in range(Ndecodedripples):
     replay_segments = utilities.load_decoded_ripple(N)
@@ -50,17 +47,18 @@ for N in range(Ndecodedripples):
     #combine pvalues
     significant = utilities.combine_pvalues( [pvalue_armsflip,pvalue_pseudo], pvalmeth=pvalmeth,alpha=alpha)[1]
     
-    PF_score.append( significant )
-    PF_linefits.append( np.argmax(modeled_posterior,axis=1) )
+    crw_score.append( significant )
+    crw_linefits.append( np.argmax(modeled_posterior,axis=1) )
 
-utilities.save_results("PF_scoring", PF_score)
-    
-utilities.save_results("PF_linefits", PF_linefits)
+utilities.save_results("crw_scoring", crw_score)
+utilities.save_results("crw_linefits", crw_linefits)
 
 
-#%% Or, For each dedoded ripple, save the replay classification according to the particle filter approach
+#%% Or, For each dedoded ripple, save the replay classification according to the crw approach
 
 """ Time consuming! """
+
+save_folder = "data/results/" 
 
 # load posteriors
 replay=[]
@@ -71,7 +69,7 @@ for N in range(Ndecodedripples):
     timebins.append( replay_segments['time_segments'] )
         
 #% load maze constructed during decoding
-mazeloc = save_folder+"/maze.yaml"
+mazeloc = "configs/maze.yaml"
 with open(mazeloc, "r") as file: 
     graph_maze = yaml.unsafe_load(file)
 
@@ -132,57 +130,8 @@ shuffle_stats = pfc_tt.replay.compute_shuffle_statistics(
 m = 'hellinger'
 s = 'pseudo x arms and flip'
 
-PF_score = shuffle_stats['significant'][s][m]
-PF_linefits = [ fit_result[R].peaks for R in range(len(replay)) ]
+crw_score = shuffle_stats['significant'][s][m]
+crw_linefits = [ fit_result[R].peaks for R in range(len(replay)) ]
 
-utilities.save_results("PF_scoring", PF_score)
-    
-utilities.save_results("PF_linefits", PF_linefits)
-    
-    
-#%% plot the maze representation
-
-plt.imshow(abs(maze_data['distances']))
-plt.colorbar(label='distance (cm)')
-
-nodes = [0,60,120,180,240]
-
-plt.xlim(0,240)
-plt.ylim(0,240)
-plt.xticks(nodes)
-plt.yticks(nodes)
-for node in nodes:
-    plt.axhline(node,color='white')
-    plt.axvline(node,color='white')
-    
-startpos = 210 #pick one position to show
-
-plt.axhline(startpos,color='r')
-plt.axvline(startpos,color='r')
-
-#
-P1= [0,60]
-C= [60,60] 
-P2= [60,0] 
-P3= [120,60] 
-P4=  [60,120] 
-
-nodes = np.vstack(( P1,C,P2,P3,P4 ))
-
-armlength=60
-
-maze = fklab.geometry.shapes.graph(
-    [fklab.geometry.shapes.polyline( [P1,C], forced_length=armlength),
-     fklab.geometry.shapes.polyline( [C,P2], forced_length=armlength),
-     fklab.geometry.shapes.polyline( [P3,C], forced_length=armlength),
-     fklab.geometry.shapes.polyline( [C,P4], forced_length=armlength)],
-    nodes = nodes)
-
-maze_data, maze_converter = fklab.decode_tools.prepare_maze_for_encoding(maze,dx=settings['grid_resolution'],oversampling=settings['grid_resolution'] / settings['fine_grid_resolution'])
-
-allpos = np.arange(0,240,5)
-closestpos = [ np.argmin(abs(maze_data['discrete_positions'] - TB)) for TB in allpos ]
-distances = np.hstack( [ maze_data['distances'][startpos, POS] for POS in closestpos ] )
-
-utilities.plot_ratemap(rate=abs(distances),plottype='color_dots',scale_factor=100,binsize=5,label='distance (cm)',
-                       plotdot = [startpos])
+utilities.save_results("crw_scoring", crw_score)
+utilities.save_results("crw_linefits", crw_linefits)

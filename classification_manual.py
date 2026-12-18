@@ -13,7 +13,6 @@ import utilities
 
 """ Careful! this overwrites the previous manual scoring """
 
-save_folder = 'data/replay_classification/'
 Ndecodedripples = 500 
     
 Manual_score = []

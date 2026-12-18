@@ -21,13 +21,11 @@ import fklab.replay
 import pfc_tt
 import utilities
 
-
 #%% settings
-save_folder = 'data/replay_classification/' #folder containing the decoded events
 
-pvalmeth = 'both' #'pearson' #method to combine p-values
+pvalmeth = 'both' #method to combine p-values; 'pearson','fisher','both' or 'either'
 alpha = 0.05 #alpha for determining statistical significance
-Ndecodedripples = 500 #the amount of decoded ripples to analyze
+Ndecodedripples = 500 #the number of decoded ripples to analyze (max 500)
 
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
@@ -120,35 +118,4 @@ for N in range(Ndecodedripples):
     
 #save the scoring and the linefits
 utilities.save_results(method+"_scoring", vars()[method+'_score'])
-    
 utilities.save_results(method+"_linefits", vars()[method+'_linefits'])
-    
-#%% plot some shuffle histogram examples
-
-fig,ax = plt.subplots(1,2,figsize=(5,5),dpi=400,sharex=True,sharey=True)
-
-for N,shuff in enumerate(shuffletypes):
-    
-    random_scores = np.zeros(Nshuffle) 
-    
-    for k in range(Nshuffle):
-        if shuff=='space':
-            random_data = fcn_armsflip(posterior)
-        elif shuff=='time':
-            random_data = fcn_pseudo(posterior.shape[0])
-            
-        if method == 'isotonic':
-            _,r2,wght,_ = utilities.isotonic_line_fitting(random_data,time_vector,grid_vector_lims)
-        elif method == 'linear':
-            _,r2,wght,_ = utilities.radon_line_fitting(random_data,time_vector,grid_vector_lims)
-            
-        random_scores[k] = r2*wght
-        
-    score = 0.013 #pick an example score to show
-    pval = ( np.sum(random_scores<=score) + 1. ) / (Nshuffle+1)
-    
-    ax[N].set_title(shuff+' shuffle, p='+str(np.round(pval,3)))
-    ax[N].hist(random_scores,bins=20, range=[0,0.2], color='grey',edgecolor='k',orientation='horizontal')
-    ax[N].axhline(score,color='red')
-    ax[N].set_yticks(np.arange(0,0.25,0.05))
-plt.show()

@@ -13,13 +13,13 @@ reproduce every data figure and every number in the Results.
 
 | What | Where |
 |---|---|
-| 500 randomly selected decoded ripples; contains the posterior probabilities over 120 maze bins and N time bins, and the LFP recorded simultaneously in the prefrontal cortex | `data/decoded_ripples.h5` in this repository |
-| Results of the manual scoring (done by the first author of the paper)  | `data/results/manual.h5` in this repository |
-| Results of the linear classification  | `data/results/linear.h5` in this repository |
-| Results of the isotonic fit classification  | `data/results/isotonic.h5` in this repository |
-| Results of the correlated random walk classification  | `data/results/crw.h5` in this repository |
+| 500 randomly selected decoded ripples; contains the posterior probabilities (n time bins x 24 maze position bins), and the LFP recorded simultaneously in the prefrontal cortex | `data/decoded_ripples.h5` |
+| Results of the manual scoring (done by the first author of the paper)  | `data/results/manual.h5` |
+| Results of the linear classification  | `data/results/linear.h5` |
+| Results of the isotonic fit classification  | `data/results/isotonic.h5` |
+| Results of the correlated random walk classification  | `data/results/crw.h5` |
 
-## Installation
+## Recommended installation
 
 Clone the repositoy, open a terminal (Linux/macOS) or an Anaconda Prompt (Windows), go to the repository folder and run:
 

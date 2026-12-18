@@ -23,11 +23,13 @@ import pfc_tt
 import utilities
 
 #%% settings
-save_folder = 'data/replay_classification/' #folder containing the decoded events
 
 pvalmeth = 'both' #method to combine p-values
 alpha = 0.05 #alpha for determining statistical significance
 Ndecodedripples = 500 #the amount of decoded ripples to analyze
+
+savefigs = True
+figurefolder = "figures/"
 
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
@@ -234,27 +236,4 @@ for plottype in plottypes:
     
     if plottype=='arms and flip' or plottype=='original':
         utilities.plot_ratemap(colorfig[0],cmap='winter',alpha=1)
-
-#%% plot p-value combinations
-
-methods = ['both','either','pearson','fisher']
-for method in methods:
-
-    test1 = np.linspace(0,1,num=100)
-    test2 = np.linspace(0,1,num=100)
-    colorfig = np.zeros(( len(test1),len(test2) ))
-    for R,row in enumerate(test1):
-        for C,col in enumerate(test2):
-            
-            pval =  utilities.combine_pvalues([row,col], pvalmeth=method)[0]
-            colorfig[R,C]= pval
-    
-    plt.figure(dpi=400,figsize=(5,4))
-    plt.title(method)
-    plt.imshow(colorfig, extent=[test1[0],test1[-1],test2[0],test2[-1]],
-               aspect='auto',origin='lower',cmap='viridis',vmin=0,vmax=0.1,alpha=0.7)
-    plt.colorbar(label='combined p-value',ticks=[0.01,0.05,0.1,0.5])
-    plt.axvline(0.05,color='white')
-    plt.axhline(0.05,color='white')
-    plt.show()
 
