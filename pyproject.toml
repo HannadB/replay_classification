@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=64", "pybind11>=2.10"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "replay_classification"
+version = "1.0.0"
+description = "Replay trajectory classification with a correlated random walk on multi-arm mazes"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Hanna den Bakker" },
+    { name = "Fabian Kloosterman" },
+]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+    "matplotlib-venn>=0.11",
+    "h5py>=3.8",
+    "pandas>=1.5",
+    "pyyaml>=6",
+    "scikit-learn>=1.2",
+    "numba>=0.57",
+    "joblib>=1.2",
+    "networkx>=3",
+    "filterpy>=1.4",
+    "regex",
+    "seaborn>=0.12",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Source = "https://github.com/HannadB/replay_classification"
+
+[tool.setuptools.packages.find]
+include = ["replay_classification*", "fklab*", "pfc_tt*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]

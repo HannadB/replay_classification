@@ -1,0 +1,11 @@
+# conda env create -f environment.yml && conda activate replay
+name: replay
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - cxx-compiler   # for the optional radon extension (linear fit)
+  - pip:
+      - -r requirements-lock.txt
+      - -e .
