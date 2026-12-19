@@ -502,9 +502,9 @@ def plot_pfc(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_s
         
     plt.ylim(-0.5,1.0)
     #disable the labels
-    plt.xticks([-0.4,-0.2,0.0,0.2,0.4],["","","","",""])
+    #plt.xticks([-0.4,-0.2,0.0,0.2,0.4],["","","","",""])
     #plt.yticks([-0.4,-0.2,0.0,0.2,0.4,0.6],["","","","","",""])
-    
+    plt.xlabel("time sharp-wave ripple onset (s)")
     plt.axvspan(pfc_settings['peakw'][0],pfc_settings['peakw'][1],color='grey',alpha=0.1)
     #plt.legend()
     

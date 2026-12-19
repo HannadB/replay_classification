@@ -81,7 +81,74 @@ utilities.plot_ratemap(rate=abs(distances),plottype='color_dots',scale_factor=10
 
 if savefigs:
     plt.savefig(figurefolder+"Fig_1_right.svg")
+
+#%% plot a graphic representation of the two shuffles
+
+plottypes = ['original','arms and flip','pseudo']
+Nbins = 8
+
+fcn_armsflip = functools.partial(pfc_tt.utilities.shuffle_arms, arm_shuffle='all arms', flip=True) #arms and flip function
+
+replay=[]
+empty_posterior=np.empty((48,Nbins))
+fillwith = [0,24,48]
+for N in fillwith:
+    empty_posterior[:] = N
+    replay.append( empty_posterior.copy() )
+population = np.concatenate(replay, axis=0) # concatenate all posteriors
+fcn_pseudo = functools.partial(fklab.replay.rand_pseudo, population) 
+
+for plottype in plottypes:
     
+    colorfig = np.vstack( [np.arange(0,48)] * Nbins  )
+    if plottype=='arms and flip':
+        colorfig = fcn_armsflip(colorfig)
+    elif plottype=='pseudo':
+        colorfig = fcn_pseudo(colorfig.shape[0])
+        
+        #plot the pseudo shuffle
+        replay.append( colorfig )
+        fix,ax = plt.subplots(1,len(replay),dpi=400,figsize=(10,5))
+        for N in range(len(replay)):
+            ax[N].set_title('example population '+str(N))
+            ax[N].imshow(replay[N].T, extent=[0,Nbins*settings['decode_bin_replay'],0,240],
+                       aspect='auto',origin='lower',cmap='winter',vmin=0,vmax=48)
+            
+            vlines = np.arange(0,Nbins) *settings['decode_bin_replay']
+            for v in vlines:
+                ax[N].axvline(v,color='white')
+            hlines = [0,60,120,180,240]
+            for h in hlines:
+                ax[N].axhline(h,color='white')            
+            ax[N].axis('off')
+        
+        if savefigs:
+            plt.savefig(figurefolder+'Fig_3a.svg')
+        plt.show()
+    
+    #plot the arms and flip and original 
+    plt.figure(dpi=400,figsize=(2.5,5))
+    plt.title(plottype)
+    plt.imshow(colorfig.T, extent=[0,Nbins*settings['decode_bin_replay'],0,240],
+               aspect='auto',origin='lower',cmap='winter')
+    
+    vlines = np.arange(0,Nbins) *settings['decode_bin_replay']
+    for v in vlines:
+        plt.axvline(v,color='white')
+    hlines = [0,60,120,180,240]
+    for h in hlines:
+        plt.axhline(h,color='white')            
+    plt.axis('off')
+    if savefigs:
+        plt.savefig(figurefolder+'Fig_3b_'+plottype+'.svg')
+    plt.show()
+    
+    if plottype=='arms and flip' or plottype=='original':
+        utilities.plot_ratemap(colorfig[0],cmap='winter',alpha=1)
+        if savefigs:
+            plt.savefig(figurefolder+'Fig_3b_right_'+plottype+'.svg')
+        plt.show()
+
 #%% plot some shuffle histogram examples
 
 Ndecodedripples = 500

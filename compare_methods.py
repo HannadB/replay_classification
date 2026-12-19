@@ -63,7 +63,7 @@ methods2 = ['linear','isotonic','manual'] #a list of other methods (can also be 
 
 plotexamples=False
 plotratemaps=False
-plotpfc=False
+plotpfc=True
 
 scoring1 = np.hstack( utilities.load_results(method1+"_scoring") )
 
@@ -100,7 +100,7 @@ for M in range(len(methods2)):
         #plot the pfc modulation
         fig,ax = utilities.plot_pfc(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
         if savefigs:
-            plt.savefig(figurefolder+"Fig_8_"+M+".svg")
+            plt.savefig(figurefolder+"Fig_8_"+method2+".svg")
         plt.show()
         
         #plot the comparison with the shuffled population
@@ -120,7 +120,7 @@ for M in range(len(methods2)):
             
             fig,ax = utilities.plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
             if savefigs:
-                plt.savefig(figurefolder+"Fig_8_"+M+"stats.svg")
+                plt.savefig(figurefolder+"Fig_8_"+method2+"stats.svg")
                 
     """ plotting examples of decoded events """        
     if plotexamples:
@@ -238,7 +238,7 @@ for m in allmethods:
             
             closestpos = [ np.argmin(abs(maze_data['discrete_positions'] - TB)) for TB in temptrajec ]
             distances = np.hstack( [ abs(maze_data['distances'])[closestpos[I],closestpos[I+1]] for I in range(len(closestpos)-1) ] )
-            findarms = np.flatnonzero( [ any(armsegments[A].contains(temptrajec)[0]) for A in range(len(armsegments)) ] )
+            findarms = np.flatnonzero( [ any(armsegments[A].contains(temptrajec, issorted=False)[0]) for A in range(len(armsegments)) ] )
             #if the differences were sometimes positive and sometimes negative, there were multiple directions
             if any( np.hstack([ np.diff(np.flatnonzero( closestpos == c )) for c in closestpos ])>1 ):
                 counts[0]+=1 #variable directions
@@ -263,7 +263,7 @@ for m in allmethods:
 allmethods = ['crw','linear','isotonic','manual']
 allcolors = ['grey','orange','pink','turquoise']
 
-method1 = 'crw' #PF #pick one method to compare with
+method1 = 'crw' #pick one method to compare with
 method2 = 'linear' #,'linear' or 'isotonic'
 
 plotexamples=True
@@ -292,7 +292,7 @@ findexamples = np.flatnonzero(scoring1)
 for N in findexamples:
     
     temptrajec = linefits1[N] * settings['grid_resolution'] + 1
-    findarms = np.flatnonzero( [ any(armsegments[A].contains(temptrajec)[0]) for A in range(len(armsegments)) ] )
+    findarms = np.flatnonzero( [ any(armsegments[A].contains(temptrajec, issorted=False)[0]) for A in range(len(armsegments)) ] )
     #only continue for trajectories that were outside of the regular segmentations
     if (0 in findarms and 2 in findarms) or (1 in findarms and 3 in findarms): 
         
