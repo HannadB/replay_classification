@@ -81,7 +81,7 @@ def compute_threshold(time, signal, threshold, segments=None, kind="raw"):
     elif kind == "raw":
         if threshold is None:
             raise ValueError("raw threshold cannot be None.")
-        threshold = np.array(threshold, copy=False, dtype=np.float64).ravel()
+        threshold = np.asarray(threshold, dtype=np.float64).ravel()
     elif kind == "zscore":
         threshold = compute_threshold_zscore(threshold)(signal[b])
     elif kind == "median":
@@ -776,12 +776,12 @@ def generate_windows(
 
         # divide each epoch into windows
         startidx = [
-            np.arange(start, end - window_size + 1, window_shift, dtype=np.int)
+            np.arange(start, end - window_size + 1, window_shift, dtype=int)
             for start, end in epochs
         ]
         startidx = np.concatenate(startidx)
     else:
-        startidx = np.arange(0, n - window_size + 1, window_shift, dtype=np.int)
+        startidx = np.arange(0, n - window_size + 1, window_shift, dtype=int)
 
     # adjust winstart to center windows
     if center and epochs is None:
@@ -794,7 +794,7 @@ def generate_windows(
 
     def _index_generator():
         for k in range(numwin):
-            yield np.arange(startidx[k], startidx[k] + window_size, dtype=np.int)
+            yield np.arange(startidx[k], startidx[k] + window_size, dtype=int)
 
     return numwin, window_time, _index_generator
 
@@ -863,13 +863,13 @@ def generate_trigger_windows(n, triggers, window, fs=1.0, start_time=0.0, epochs
         Window sample index generator
 
     """
-    triggers = np.array(triggers, dtype=np.float).ravel()
+    triggers = np.array(triggers, dtype=float).ravel()
 
     if not epochs is None:
         epochs = seg.check_segments(epochs)
         triggers = triggers[seg.segment_contains(epochs, triggers)[0]]
 
-    window = np.array(window, dtype=np.float).ravel()
+    window = np.array(window, dtype=float).ravel()
     if len(window) == 1:
         window = np.abs(window) * [-1, 1]
     elif len(window) != 2 or np.diff(window) <= 0.0:
@@ -884,9 +884,9 @@ def generate_trigger_windows(n, triggers, window, fs=1.0, start_time=0.0, epochs
 
     # remove triggers too close to start or end of data
     triggers = triggers[inrange(triggers, low=window_size, high=n - 1 - window_size)]
-    triggers = triggers.astype(np.int)
+    triggers = triggers.astype(int)
 
-    window_indices = np.arange(-window_size, window_size + 1, dtype=np.int)
+    window_indices = np.arange(-window_size, window_size + 1, dtype=int)
     ntriggers = len(triggers)
 
     window_time = triggers[:, None] + np.array([[-window_size, window_size]], dtype=int)

@@ -303,7 +303,7 @@ class Event(AttributeMixIn):
         key = np.array(key)
 
         # if a logical vector with length equal number of segments, then find indices
-        if key.dtype == np.bool and key.ndim == 1 and len(key) == self._data.__len__():
+        if key.dtype == bool and key.ndim == 1 and len(key) == self._data.__len__():
             key = np.nonzero(key)[0]
 
         self._data = np.delete(self._data, key, axis=0)
@@ -889,7 +889,7 @@ class Event(AttributeMixIn):
         ).fit(self._data[:, None])
         if x is not None:
             # evaluate density function
-            x = np.array(x, copy=False)
+            x = np.asarray(x)
             kde = np.exp(kde.score_samples(x[:, None]))
         return kde
 

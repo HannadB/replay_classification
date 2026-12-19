@@ -1,0 +1,942 @@
+From 986f920970575037ae5c972cbe589a7a53a138fd Mon Sep 17 00:00:00 2001
+From: "Claude (proposed)" <noreply@example.invalid>
+Date: Sat, 19 Dec 2026 16:31:53 +0100
+Subject: [PATCH 1/2] Make the code run with current Python, NumPy, SciPy and
+ setuptools
+
+---
+ fklab/behavior/learning.py                    | 12 +++---
+ fklab/behavior/preprocessing.py               | 12 +++---
+ fklab/behavior/simulation.py                  |  4 +-
+ fklab/behavior/target_tracker.py              |  2 +-
+ fklab/behavior/task_analysis.py               |  4 +-
+ fklab/decode_tools/maze.py                    |  6 +--
+ fklab/events/basic_algorithms.py              |  4 +-
+ fklab/events/event.py                         |  4 +-
+ fklab/geometry/shapes.py                      |  2 +-
+ fklab/geometry/utilities.py                   |  2 +-
+ fklab/io/neuralynx/neuralynx.py               |  4 +-
+ fklab/plot/artists.py                         |  2 +-
+ fklab/plot/interaction.py                     | 12 +++---
+ fklab/plot/utilities.py                       | 10 +++--
+ fklab/radon/radon.py                          |  8 ++--
+ fklab/radon/src/radon.hpp                     |  1 +
+ fklab/replay/trajectories.py                  |  5 ++-
+ fklab/segments/basic_algorithms.py            |  6 +--
+ fklab/signals/core/basic_algorithms.py        | 16 ++++----
+ fklab/signals/filter/filter.py                |  4 +-
+ fklab/signals/multitaper/multitaper.py        | 40 +++++++++----------
+ fklab/statistics/circular/circular.py         | 18 ++++-----
+ .../particlefilter/discretegraphmodel.py      |  8 ++--
+ fklab/utilities/data_base.py                  |  6 +--
+ fklab/utilities/general.py                    |  6 +--
+ pfc_tt/replay.py                              |  2 +-
+ utilities.py                                  |  2 +-
+ 27 files changed, 104 insertions(+), 98 deletions(-)
+
+diff --git a/fklab/behavior/learning.py b/fklab/behavior/learning.py
+index 0043780..5dc51a9 100644
+--- a/fklab/behavior/learning.py
++++ b/fklab/behavior/learning.py
+@@ -473,7 +473,7 @@ def example_behavioral_analysis(choices, outcomes=None, alpha=0.05, **kwargs):
+     for k, v in analyses.items():
+ 
+         # construct vector with trial outcomes
+-        outcome = np.zeros(ntrials, dtype=np.int)
++        outcome = np.zeros(ntrials, dtype=int)
+         outcome[task_patterns[v[0]]] = 1
+ 
+         # select the all trials of the right type
+@@ -532,7 +532,7 @@ def example_behavioral_analysis_wmaze(choices, outcomes=None, alpha=0.05, **kwar
+     for k, v in analyses.items():
+ 
+         # construct vector with trial outcomes
+-        outcome = np.zeros(ntrials, dtype=np.int)
++        outcome = np.zeros(ntrials, dtype=int)
+         outcome[task_patterns[v[0]]] = 1
+ 
+         # select all trials of the right type
+@@ -585,7 +585,7 @@ def plot_trial_bands(
+     artists : dict
+ 
+     """
+-    ntrials = np.array(ntrials, dtype=np.int)
++    ntrials = np.array(ntrials, dtype=int)
+ 
+     if ntrials.ndim == 1:
+         seg_start = np.concatenate([[0], np.cumsum(ntrials[:-1])])
+@@ -829,14 +829,14 @@ class BinaryResponseSet(collections.abc.Mapping):
+             value is a scalar or str, then the same value will be set for all trials.
+ 
+         """
+-        self._response = np.asarray(response, dtype=np.bool).ravel()
++        self._response = np.asarray(response, dtype=bool).ravel()
+ 
+         N = len(self._response)
+ 
+         if trials is None:
+             self._trials = np.arange(N) + 1
+         else:
+-            self._trials = np.asarray(trials, dtype=np.int)
++            self._trials = np.asarray(trials, dtype=int)
+ 
+         if len(self._trials) != N:
+             raise ValueError("Invalid size for trials.")
+@@ -864,7 +864,7 @@ class BinaryResponseSet(collections.abc.Mapping):
+             ):
+                 val = np.array([val] * N)
+             else:
+-                val = np.array(val, copy=False).ravel()
++                val = np.asarray(val).ravel()
+ 
+             if len(val) != N:
+                 raise ValueError("Invalid size for extra key '{}''".format(key))
+diff --git a/fklab/behavior/preprocessing.py b/fklab/behavior/preprocessing.py
+index db93944..8d81a3f 100644
+--- a/fklab/behavior/preprocessing.py
++++ b/fklab/behavior/preprocessing.py
+@@ -50,7 +50,7 @@ def check_inclusion(xy, include_regions=[], exclude_regions=[], invalid_prior=No
+         inclusive regions and outside all of the exclusive regions.
+     """
+     if invalid_prior is None:
+-        invalid_prior = np.zeros(len(xy), dtype=np.bool)
++        invalid_prior = np.zeros(len(xy), dtype=bool)
+ 
+     if not isinstance(include_regions, (tuple, list)):
+         include_regions = [include_regions]
+@@ -128,7 +128,7 @@ def remove_jumps(t, xy, jumpsize, jumpduration=0.1):
+             # and now we detected a jump back within the maximum allowed duration
+             # or this a long jump
+             if dx < jumpduration:
+-                xy[last_valid:idx, :] = np.NaN
++                xy[last_valid:idx, :] = np.nan
+                 jumps.append([last_valid, idx])
+ 
+             found_jump = False
+@@ -225,8 +225,8 @@ def check_diode_distance(diode1, diode2, threshold=1.5):
+     # invalidate diode coordinates when diode distance is out of range
+     invalid = np.logical_or(distance < lowbound, distance > highbound)
+ 
+-    diode1[invalid, :] = np.NaN
+-    diode2[invalid, :] = np.NaN
++    diode1[invalid, :] = np.nan
++    diode2[invalid, :] = np.nan
+ 
+     return diode1, diode2, (stats[1], (lowbound, highbound))
+ 
+@@ -515,7 +515,7 @@ def correct_diode_coordinates(
+                 include_regions=regions.get("include_regions", []),
+                 exclude_regions=regions.get("exclude_regions", []),
+             )
+-            d[np.logical_not(valid), :] = np.NaN
++            d[np.logical_not(valid), :] = np.nan
+ 
+     # to do: remove time windows
+     windows = None
+@@ -528,7 +528,7 @@ def correct_diode_coordinates(
+         windows = Segment(windows)
+         invalid = windows.contains(t)[0]
+         for d in diodes:
+-            d[invalid, :] = np.NaN
++            d[invalid, :] = np.nan
+ 
+     if isinstance(jumps, bool):
+         jumps = dict(enabled=jumps)
+diff --git a/fklab/behavior/simulation.py b/fklab/behavior/simulation.py
+index 3f2f1f0..9f2f366 100644
+--- a/fklab/behavior/simulation.py
++++ b/fklab/behavior/simulation.py
+@@ -216,14 +216,14 @@ def generate_trajectory(
+     lasttime = t0
+ 
+     # randomly pick starting model
+-    current_model = np.random.choice(np.arange(nmodels, dtype=np.int))
++    current_model = np.random.choice(np.arange(nmodels, dtype=int))
+ 
+     m = []
+ 
+     for b in range(nbatch):
+         # select model
+         new_model = np.random.choice(
+-            np.arange(nmodels, dtype=np.int), p=transitions[current_model]
++            np.arange(nmodels, dtype=int), p=transitions[current_model]
+         )
+ 
+         if b == 1 or current_model != new_model:
+diff --git a/fklab/behavior/target_tracker.py b/fklab/behavior/target_tracker.py
+index 8f3c275..18a98df 100644
+--- a/fklab/behavior/target_tracker.py
++++ b/fklab/behavior/target_tracker.py
+@@ -710,7 +710,7 @@ class NeuralynxDataLoader:
+ 
+                 # only focus on frames for which we have not found this color diode yet
+                 selection = np.logical_and(
+-                    valid, np.in1d(exists, remaining[c], assume_unique=True)
++                    valid, np.isin(exists, remaining[c], assume_unique=True)
+                 )
+ 
+                 # do the target have the right color?
+diff --git a/fklab/behavior/task_analysis.py b/fklab/behavior/task_analysis.py
+index a6752d6..1655819 100644
+--- a/fklab/behavior/task_analysis.py
++++ b/fklab/behavior/task_analysis.py
+@@ -189,7 +189,7 @@ def detect_trajectories(
+         greedyStop=revisit_end,
+     )
+ 
+-    selection = np.ones(len(trajectories), dtype=np.bool)
++    selection = np.ones(len(trajectories), dtype=bool)
+ 
+     for k, traj in enumerate(trajectories.asindex(t)):
+         # check if trajectories avoid all exclude regions
+@@ -199,7 +199,7 @@ def detect_trajectories(
+                 break
+ 
+     trajectories = trajectories[selection]
+-    selection = np.ones(len(trajectories), dtype=np.bool)
++    selection = np.ones(len(trajectories), dtype=bool)
+ 
+     for k, traj in enumerate(trajectories.asindex(t)):
+ 
+diff --git a/fklab/decode_tools/maze.py b/fklab/decode_tools/maze.py
+index ce7d43d..5bf961c 100644
+--- a/fklab/decode_tools/maze.py
++++ b/fklab/decode_tools/maze.py
+@@ -293,9 +293,9 @@ def prepare_maze_stimulus(
+ 
+     if not select_position is None and callable(select_position):
+         invalid_stimulus = np.logical_or(invalid_stimulus, ~select_position(position))
+-        # position[invalid_stimulus] = np.NaN
++        # position[invalid_stimulus] = np.nan
+         # if not direction is None:
+-        #    direction[invalid_stimulus] = np.NaN
++        #    direction[invalid_stimulus] = np.nan
+ 
+     valid_epochs = fklab.segments.Segment.fromlogical(
+         ~invalid_stimulus, time, interpolate=True
+@@ -735,7 +735,7 @@ def analyze_decoding_error(cvresults, percentile, maze_nodes=None, direction=Tru
+ 
+ 
+ def ecdf(x):
+-    return np.sort(x), np.arange(1, len(x) + 1, dtype=np.float) / len(x)
++    return np.sort(x), np.arange(1, len(x) + 1, dtype=float) / len(x)
+ 
+ 
+ def visualize_decoding_error(
+diff --git a/fklab/events/basic_algorithms.py b/fklab/events/basic_algorithms.py
+index fb26d23..3e5df81 100644
+--- a/fklab/events/basic_algorithms.py
++++ b/fklab/events/basic_algorithms.py
+@@ -253,7 +253,7 @@ def event_bursts(events, intervals=None, nevents=None, marks=None):
+     if intervals is None:
+         intervals = [0.003, 0.015]
+     if nevents is None:
+-        nevents = [2, np.Inf]
++        nevents = [2, np.inf]
+ 
+     max_interval = intervals[-1]
+     min_interval = intervals[0]
+@@ -1270,7 +1270,7 @@ def peri_event_density(
+     grid_points = np.linspace(*lags, npoints)
+     kde_grid = kde_space.grid([grid_points])
+ 
+-    yy = np.empty((npoints, len(events), len(triggers)), dtype=np.float)
++    yy = np.empty((npoints, len(events), len(triggers)), dtype=float)
+ 
+     for t, trigger in enumerate(triggers):
+         if not segments is None and unbiased:
+diff --git a/fklab/events/event.py b/fklab/events/event.py
+index 2f8a1ba..c19e491 100644
+--- a/fklab/events/event.py
++++ b/fklab/events/event.py
+@@ -303,7 +303,7 @@ class Event(AttributeMixIn):
+         key = np.array(key)
+ 
+         # if a logical vector with length equal number of segments, then find indices
+-        if key.dtype == np.bool and key.ndim == 1 and len(key) == self._data.__len__():
++        if key.dtype == bool and key.ndim == 1 and len(key) == self._data.__len__():
+             key = np.nonzero(key)[0]
+ 
+         self._data = np.delete(self._data, key, axis=0)
+@@ -889,7 +889,7 @@ class Event(AttributeMixIn):
+         ).fit(self._data[:, None])
+         if x is not None:
+             # evaluate density function
+-            x = np.array(x, copy=False)
++            x = np.asarray(x)
+             kde = np.exp(kde.score_samples(x[:, None]))
+         return kde
+ 
+diff --git a/fklab/geometry/shapes.py b/fklab/geometry/shapes.py
+index 24c2d12..92f884a 100644
+--- a/fklab/geometry/shapes.py
++++ b/fklab/geometry/shapes.py
+@@ -2053,7 +2053,7 @@ class graph(path):
+         numnodes = nodes.shape[0]
+ 
+         # make sure all polylines and nodes are connected
+-        if np.any(edges < 0) or not np.all(np.in1d(edges, np.arange(numnodes))):
++        if np.any(edges < 0) or not np.all(np.isin(edges, np.arange(numnodes))):
+             raise ValueError("Polylines and nodes are not all connected.")
+ 
+         if np.any(edges[:, 0] == edges[:, 1]):
+diff --git a/fklab/geometry/utilities.py b/fklab/geometry/utilities.py
+index a67ba8b..e5fee96 100644
+--- a/fklab/geometry/utilities.py
++++ b/fklab/geometry/utilities.py
+@@ -340,7 +340,7 @@ def aspoints(x, ndim=2, copy=True):
+     (n,ndim) array
+ 
+     """
+-    x = np.array(x, copy=copy, ndmin=2)
++    x = np.array(x, copy=(True if copy else None), ndmin=2)
+ 
+     ndim = int(ndim)
+ 
+diff --git a/fklab/io/neuralynx/neuralynx.py b/fklab/io/neuralynx/neuralynx.py
+index 9aff92b..c4216dc 100644
+--- a/fklab/io/neuralynx/neuralynx.py
++++ b/fklab/io/neuralynx/neuralynx.py
+@@ -803,7 +803,7 @@ class NlxFileTimedBuffers(NlxFileBase):
+ 
+     def record2sample(self, record):
+         """Convert record indices to sample indices."""
+-        return np.int(record * self.nsamples)
++        return int(record * self.nsamples)
+ 
+     def aliasing(self):
+         """Check if data suffers from potential aliasing."""
+@@ -866,7 +866,7 @@ class NlxFileTimedBuffers(NlxFileBase):
+ 
+         if self._clip:
+             clip_value = self.header["ADMaxValue"] * np.abs(scale)
+-            data = data.astype(np.float, copy=False)  # force cast to float
++            data = data.astype(float, copy=False)  # force cast to float
+             data[np.logical_or(data >= clip_value, data <= -clip_value)] = np.nan
+ 
+         return data
+diff --git a/fklab/plot/artists.py b/fklab/plot/artists.py
+index d61842d..d018c03 100644
+--- a/fklab/plot/artists.py
++++ b/fklab/plot/artists.py
+@@ -199,7 +199,7 @@ class FastSpectrogram(AxesImage):
+         b = np.round((b[:, 0] - self._start_time) * self._fs).astype(np.int64)
+ 
+         # convert window size to samples
+-        winsz = np.int(np.round(self._window_size * self._fs))
++        winsz = int(np.round(self._window_size * self._fs))
+ 
+         # remove invalid bins
+         b = b[np.logical_and(b >= 0, (b + winsz) <= len(self._data))]
+diff --git a/fklab/plot/interaction.py b/fklab/plot/interaction.py
+index 83b0746..d3524a1 100644
+--- a/fklab/plot/interaction.py
++++ b/fklab/plot/interaction.py
+@@ -1180,7 +1180,7 @@ class iPolygon(Polygon):
+ def _method_axes(points, pointer):
+ 
+     if len(points) == 0 or (len(points) == 1 and pointer is None):
+-        center = [np.NaN, np.NaN]
++        center = [np.nan, np.nan]
+         width = 0.0
+         height = 0.0
+         angle = 0.0
+@@ -1218,7 +1218,7 @@ def _method_diagonal(points, pointer):
+     angle = 0.0
+ 
+     if len(points) == 0 or (len(points) == 1 and pointer is None):
+-        center = [np.NaN, np.NaN]
++        center = [np.nan, np.nan]
+         width = 0.0
+         height = 0.0
+     elif len(points) == 1:
+@@ -1236,7 +1236,7 @@ def _method_diagonal(points, pointer):
+ def _method_center_size(points, pointer):
+ 
+     if len(points) == 0:
+-        center = [np.NaN, np.NaN]
++        center = [np.nan, np.nan]
+         width = height = 0.0
+         angle = 0.0
+     elif len(points) == 1:
+@@ -1258,7 +1258,7 @@ def _method_center_size(points, pointer):
+ def _method_center_axes(points, pointer):
+ 
+     if len(points) == 0:
+-        center = [np.NaN, np.NaN]
++        center = [np.nan, np.nan]
+         width = height = 0.0
+         angle = 0.0
+     elif len(points) == 1:
+@@ -1378,7 +1378,7 @@ def create_boxed_shape(ax, method="center-size", shape="rectangle"):
+         x = [
+             ctr[0] - 0.5 * sz[0] * np.cos(angle),
+             ctr[0] + 0.5 * sz[0] * np.cos(angle),
+-            np.NaN,
++            np.nan,
+             ctr[0] - 0.5 * sz[-1] * np.cos(angle + 0.5 * np.pi),
+             ctr[0] + 0.5 * sz[-1] * np.cos(angle + 0.5 * np.pi),
+         ]
+@@ -1386,7 +1386,7 @@ def create_boxed_shape(ax, method="center-size", shape="rectangle"):
+         y = [
+             ctr[1] - 0.5 * sz[0] * np.sin(angle),
+             ctr[1] + 0.5 * sz[0] * np.sin(angle),
+-            np.NaN,
++            np.nan,
+             ctr[1] - 0.5 * sz[-1] * np.sin(angle + 0.5 * np.pi),
+             ctr[1] + 0.5 * sz[-1] * np.sin(angle + 0.5 * np.pi),
+         ]
+diff --git a/fklab/plot/utilities.py b/fklab/plot/utilities.py
+index 55b012c..3ef1407 100644
+--- a/fklab/plot/utilities.py
++++ b/fklab/plot/utilities.py
+@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
+ import matplotlib.style as _style
+ import matplotlib.transforms
+ import numpy as np
+-import pkg_resources as _pkg
++import importlib as _importlib
+ 
+ from fklab.version._core_version._version import __version__
+ 
+@@ -35,10 +35,12 @@ __all__ = [
+ 
+ 
+ def install_custom_stylesheets(pkg):
+-    _stylesheets = _pkg.resource_filename(pkg, "stylesheets")
++    _stylesheets = str(
++        _pathlib.Path(_importlib.import_module(pkg).__file__).parent / "stylesheets"
++    )
+ 
+-    _atexit.unregister(_pkg.cleanup_resources)  # make sure it is only registered once
+-    _atexit.register(_pkg.cleanup_resources)
++    if not _pathlib.Path(_stylesheets).is_dir():
++        return ()
+ 
+     styles = _pathlib.Path(_stylesheets).glob("*.mplstyle")
+     styles = tuple(x.stem for x in styles)
+diff --git a/fklab/radon/radon.py b/fklab/radon/radon.py
+index 7858213..147153b 100644
+--- a/fklab/radon/radon.py
++++ b/fklab/radon/radon.py
+@@ -193,8 +193,8 @@ def build_theta_vector(nx, ny, dx=1.0, dy=1.0, thetarange=None, oversampling=1.0
+     ymin = -dy * (ny - 1) / 2.0
+ 
+     dtheta = dy / (val * np.sqrt(xmin ** 2 + ymin ** 2))
+-    nt = np.ceil(np.diff(thetarange) / dtheta)
+-    dtheta = np.diff(thetarange) / nt
++    nt = float(np.ceil(np.diff(thetarange) / dtheta)[0])
++    dtheta = float(np.diff(thetarange)[0]) / nt
+ 
+     theta = np.linspace(thetarange[0], thetarange[1], int(nt * oversampling))
+ 
+@@ -336,7 +336,7 @@ class RadonTransform(radonc.Radon):
+                     # should not happen
+                     raise Exception("Internal error: unrecognized integral method.")
+         else:
+-            pad = 0 if self.pad is np.NaN else self.pad
++            pad = 0 if self.pad is np.nan else self.pad
+             val = np.full(data.shape[1 - ax], float(pad))
+ 
+         if self.pad != PadMethod.Random:
+@@ -398,7 +398,7 @@ class RadonTransform(radonc.Radon):
+         elif self.pad == PadMethod.Random:
+             idx = [None] * 2
+             idx[ax] = np.random.randint(data.shape[ax], size=(data.shape[1 - ax],))
+-            idx[1 - ax] = np.arange(data.shape[1 - ax], dtype=np.int)
++            idx[1 - ax] = np.arange(data.shape[1 - ax], dtype=int)
+             val = data[tuple(idx)]
+         else:
+             val = np.full(data.shape[1 - ax], float(self.pad))
+diff --git a/fklab/radon/src/radon.hpp b/fklab/radon/src/radon.hpp
+index 28a0de5..85aa63c 100644
+--- a/fklab/radon/src/radon.hpp
++++ b/fklab/radon/src/radon.hpp
+@@ -1,4 +1,5 @@
+ 
++#include <cstdint>
+ #include <utility>
+ #include <vector>
+ #include <limits>
+diff --git a/fklab/replay/trajectories.py b/fklab/replay/trajectories.py
+index e91e35f..648e983 100644
+--- a/fklab/replay/trajectories.py
++++ b/fklab/replay/trajectories.py
+@@ -23,7 +23,10 @@ import scipy.interpolate
+ from sklearn.isotonic import IsotonicRegression
+ 
+ from fklab.statistics.core import monte_carlo_pvalue
+-import fklab.radon
++try:
++    import fklab.radon
++except ImportError:  # compiled radon extension not built: only the radon-based fits are unavailable
++    pass
+ from .shuffle import *
+ from .isotonic import IsotonicL1Regression
+ 
+diff --git a/fklab/segments/basic_algorithms.py b/fklab/segments/basic_algorithms.py
+index 0d6c84a..6a1924c 100644
+--- a/fklab/segments/basic_algorithms.py
++++ b/fklab/segments/basic_algorithms.py
+@@ -196,11 +196,11 @@ def segment_invert(segments):
+     segments = check_segments(segments, copy=False)
+     segments = segment_remove_overlap(segments)
+     n = len(segments)
+-    seg = np.concatenate(([-np.Inf], segments.ravel(), [np.Inf])).reshape((n + 1, 2))
+-    if np.all(seg[0, :] == [-np.Inf, -np.Inf]):
++    seg = np.concatenate(([-np.inf], segments.ravel(), [np.inf])).reshape((n + 1, 2))
++    if np.all(seg[0, :] == [-np.inf, -np.inf]):
+         seg = np.delete(seg, 0, 0)
+ 
+-    if np.all(seg[-1, :] == [np.Inf, np.Inf]):
++    if np.all(seg[-1, :] == [np.inf, np.inf]):
+         seg = np.delete(seg, -1, 0)
+ 
+     return seg
+diff --git a/fklab/signals/core/basic_algorithms.py b/fklab/signals/core/basic_algorithms.py
+index 3c799ba..ebeb977 100644
+--- a/fklab/signals/core/basic_algorithms.py
++++ b/fklab/signals/core/basic_algorithms.py
+@@ -81,7 +81,7 @@ def compute_threshold(time, signal, threshold, segments=None, kind="raw"):
+     elif kind == "raw":
+         if threshold is None:
+             raise ValueError("raw threshold cannot be None.")
+-        threshold = np.array(threshold, copy=False, dtype=np.float64).ravel()
++        threshold = np.asarray(threshold, dtype=np.float64).ravel()
+     elif kind == "zscore":
+         threshold = compute_threshold_zscore(threshold)(signal[b])
+     elif kind == "median":
+@@ -776,12 +776,12 @@ def generate_windows(
+ 
+         # divide each epoch into windows
+         startidx = [
+-            np.arange(start, end - window_size + 1, window_shift, dtype=np.int)
++            np.arange(start, end - window_size + 1, window_shift, dtype=int)
+             for start, end in epochs
+         ]
+         startidx = np.concatenate(startidx)
+     else:
+-        startidx = np.arange(0, n - window_size + 1, window_shift, dtype=np.int)
++        startidx = np.arange(0, n - window_size + 1, window_shift, dtype=int)
+ 
+     # adjust winstart to center windows
+     if center and epochs is None:
+@@ -794,7 +794,7 @@ def generate_windows(
+ 
+     def _index_generator():
+         for k in range(numwin):
+-            yield np.arange(startidx[k], startidx[k] + window_size, dtype=np.int)
++            yield np.arange(startidx[k], startidx[k] + window_size, dtype=int)
+ 
+     return numwin, window_time, _index_generator
+ 
+@@ -863,13 +863,13 @@ def generate_trigger_windows(n, triggers, window, fs=1.0, start_time=0.0, epochs
+         Window sample index generator
+ 
+     """
+-    triggers = np.array(triggers, dtype=np.float).ravel()
++    triggers = np.array(triggers, dtype=float).ravel()
+ 
+     if not epochs is None:
+         epochs = seg.check_segments(epochs)
+         triggers = triggers[seg.segment_contains(epochs, triggers)[0]]
+ 
+-    window = np.array(window, dtype=np.float).ravel()
++    window = np.array(window, dtype=float).ravel()
+     if len(window) == 1:
+         window = np.abs(window) * [-1, 1]
+     elif len(window) != 2 or np.diff(window) <= 0.0:
+@@ -884,9 +884,9 @@ def generate_trigger_windows(n, triggers, window, fs=1.0, start_time=0.0, epochs
+ 
+     # remove triggers too close to start or end of data
+     triggers = triggers[inrange(triggers, low=window_size, high=n - 1 - window_size)]
+-    triggers = triggers.astype(np.int)
++    triggers = triggers.astype(int)
+ 
+-    window_indices = np.arange(-window_size, window_size + 1, dtype=np.int)
++    window_indices = np.arange(-window_size, window_size + 1, dtype=int)
+     ntriggers = len(triggers)
+ 
+     window_time = triggers[:, None] + np.array([[-window_size, window_size]], dtype=int)
+diff --git a/fklab/signals/filter/filter.py b/fklab/signals/filter/filter.py
+index 74559c5..4c5480d 100644
+--- a/fklab/signals/filter/filter.py
++++ b/fklab/signals/filter/filter.py
+@@ -134,7 +134,7 @@ def construct_filter(band, fs=1.0, transition_width="25%", attenuation=60):
+     N = N + (N + 1) % 2
+ 
+     h = scipy.signal.firwin(
+-        N, band, window=("kaiser", beta), pass_zero=pass_zero, scale=False, nyq=fs / 2.0
++        N, band, window=("kaiser", beta), pass_zero=pass_zero, scale=False, fs=fs
+     )
+ 
+     return h
+@@ -798,7 +798,7 @@ def contrast_frequency_bands(
+     if not kind in ("power", "power x frequency", "envelope"):
+         raise ValueError("Unknown value for kind argument.")
+ 
+-    all_bands = np.row_stack([target, contrast])
++    all_bands = np.vstack([target, contrast])
+ 
+     if not isinstance(signal, (list, tuple)):
+         signal = [signal]
+diff --git a/fklab/signals/multitaper/multitaper.py b/fklab/signals/multitaper/multitaper.py
+index e387bbf..dd2af99 100644
+--- a/fklab/signals/multitaper/multitaper.py
++++ b/fklab/signals/multitaper/multitaper.py
+@@ -38,7 +38,7 @@ def _spectrum_error(S, J, errtype, pval, avg, numsp=None):
+         S = S[:, None]
+ 
+     if numsp is not None:
+-        numsp = np.array(numsp, copy=False).ravel()
++        numsp = np.asarray(numsp).ravel()
+         if len(numsp) != C:
+             raise ValueError("Invalid value for numsp")
+ 
+@@ -148,7 +148,7 @@ def _mtspectrum_single(data, fs=1.0, average=False, **kwargs):
+ 
+     """
+     # TODO: check data
+-    data = np.array(data, copy=False)
++    data = np.asarray(data)
+     N = data.shape[0]
+ 
+     options = mtoptions(**kwargs)
+@@ -230,7 +230,7 @@ def mtspectrum(
+ 
+     """
+     # check data
+-    data = np.array(data, copy=False)
++    data = np.asarray(data)
+     if data.ndim != 1:
+         raise ValueError("Only vector data is supported")
+ 
+@@ -313,7 +313,7 @@ def mtspectrogram(
+     options : dict
+ 
+     """
+-    data = np.array(data, copy=False)
++    data = np.asarray(data)
+ 
+     if triggers is None:
+         if data.ndim == 1:
+@@ -334,7 +334,7 @@ def mtspectrogram(
+         s = start_time
+     else:
+         ## hack: copy of code from _generate_trigger_windows
+-        trigger_window = np.array(trigger_window, dtype=np.float, copy=False).ravel()
++        trigger_window = np.asarray(trigger_window, dtype=float).ravel()
+         if len(trigger_window) == 1:
+             trigger_window = np.abs(trigger_window) * [-1, 1]
+         elif len(trigger_window) != 2 or np.diff(trigger_window) <= 0.0:
+@@ -346,7 +346,7 @@ def mtspectrogram(
+     )
+ 
+     options = mtoptions(**kwargs)
+-    options = options.validate(np.round(np.float(window_size) * fs), fs)
++    options = options.validate(np.round(float(window_size) * fs), fs)
+ 
+     fpass = options["fpass"]
+     f = options["frequencies"][fpass]
+@@ -365,7 +365,7 @@ def mtspectrogram(
+             Serr = np.zeros((nwin, 2, numfreq, ch))
+ 
+     for k, indices in enumerate(idx()):
+-        # idx = np.arange( winstart[k], winstart[k] + window_size, dtype=np.int )
++        # idx = np.arange( winstart[k], winstart[k] + window_size, dtype=int )
+         J = mtfft(
+             data[indices, :],
+             options["tapers"],
+@@ -399,12 +399,12 @@ def _coherence_error(c, j1, j2, errtype, pval, avg, numsp1=None, numsp2=None):
+         c = c[:, None]
+ 
+     if numsp1 is not None:
+-        numsp1 = np.array(numsp1, copy=False).ravel()
++        numsp1 = np.asarray(numsp1).ravel()
+         if len(numsp1) != Ch:
+             raise ValueError("Invalid value for numsp1")
+ 
+     if numsp2 is not None:
+-        numsp2 = np.array(numsp2, copy=False).ravel()
++        numsp2 = np.asarray(numsp2).ravel()
+         if len(numsp2) != Ch:
+             raise ValueError("Invalid value for numsp2")
+ 
+@@ -424,7 +424,7 @@ def _coherence_error(c, j1, j2, errtype, pval, avg, numsp1=None, numsp2=None):
+         else:
+             dof2 = 2 * dim
+ 
+-        dof = np.array(min(dof1, dof2), copy=False).ravel()
++        dof = np.asarray(min(dof1, dof2)).ravel()
+         Ch = 1
+ 
+         j1 = j1.reshape((nf, dim, 1))
+@@ -446,7 +446,7 @@ def _coherence_error(c, j1, j2, errtype, pval, avg, numsp1=None, numsp2=None):
+         dof = np.minimum(dof1, dof2)
+ 
+     # theoretical, asymptotic confidence level
+-    df = np.ones(dof.shape, dtype=np.float)
++    df = np.ones(dof.shape, dtype=float)
+     df[dof > 2] = 1.0 / ((dof / 2.0) - 1)
+     confC = np.sqrt(1.0 - pval ** df)
+ 
+@@ -458,7 +458,7 @@ def _coherence_error(c, j1, j2, errtype, pval, avg, numsp1=None, numsp2=None):
+     else:  # errtype=='jackknife'
+         tcrit = sp.stats.t.ppf(pp, dof - 1)
+         atanhCxyk = np.empty((dim, nf, Ch))
+-        phasefactorxyk = np.empty((dim, nf, Ch), dtype=np.complex)
++        phasefactorxyk = np.empty((dim, nf, Ch), dtype=complex)
+         Cerr = np.empty((2, nf, Ch))
+         for k in range(dim):  # dim is the number of 'independent estimates'
+             indxk = np.setdiff1d(list(range(dim)), k)
+@@ -534,8 +534,8 @@ def _mtcoherence_single(x, y, fs=1.0, average=False, **kwargs):
+     """
+     # TODO: check shape of x and y
+ 
+-    x = np.array(x, copy=False)
+-    y = np.array(y, copy=False)
++    x = np.asarray(x)
++    y = np.asarray(y)
+ 
+     N = x.shape[0]
+ 
+@@ -628,8 +628,8 @@ def mtcoherence(
+ 
+     """
+     # check data
+-    x = np.array(x, copy=False)
+-    y = np.array(y, copy=False)
++    x = np.asarray(x)
++    y = np.asarray(y)
+ 
+     if x.ndim != 1:
+         raise ValueError("Only vector data is supported")
+@@ -721,8 +721,8 @@ def mtcoherogram(
+     options : dict
+ 
+     """
+-    x = np.array(x, copy=False)
+-    y = np.array(y, copy=False)
++    x = np.asarray(x)
++    y = np.asarray(y)
+ 
+     if x.shape != y.shape:
+         raise ValueError("Input signals need to have the same size.")
+@@ -750,7 +750,7 @@ def mtcoherogram(
+         s = start_time
+     else:
+         ## hack: copy of code from _generate_trigger_windows
+-        trigger_window = np.array(trigger_window, dtype=np.float, copy=False).ravel()
++        trigger_window = np.asarray(trigger_window, dtype=float).ravel()
+         if len(trigger_window) == 1:
+             trigger_window = np.abs(trigger_window) * [-1, 1]
+         elif len(trigger_window) != 2 or np.diff(trigger_window) <= 0.0:
+@@ -762,7 +762,7 @@ def mtcoherogram(
+     )
+ 
+     options = mtoptions(**kwargs)
+-    options = options.validate(np.round(np.float(window_size) * fs), fs)
++    options = options.validate(np.round(float(window_size) * fs), fs)
+ 
+     fpass = options["fpass"]
+     f = options["frequencies"][fpass]
+diff --git a/fklab/statistics/circular/circular.py b/fklab/statistics/circular/circular.py
+index 0024fe8..57e3e99 100644
+--- a/fklab/statistics/circular/circular.py
++++ b/fklab/statistics/circular/circular.py
+@@ -287,7 +287,7 @@ def median(theta):
+     n = theta.size
+ 
+     if n == 0:
+-        return (np.NaN, np.NaN, np.NaN)
++        return (np.nan, np.nan, np.nan)
+ 
+     if n == 1:
+         return (theta, 0, 0)
+@@ -580,10 +580,10 @@ def inrange(theta, crange=[], low=0.0, high=2 * np.pi):
+     crange = np.asarray(crange)
+ 
+     if crange.size == 0:
+-        return np.zeros(theta.shape, dtype=np.bool)
++        return np.zeros(theta.shape, dtype=bool)
+ 
+     if crange[0] == crange[1]:
+-        return np.ones(theta.shape, dtype=np.bool)
++        return np.ones(theta.shape, dtype=bool)
+ 
+     theta = wrap(theta, low=low, high=high)
+     crange = wrap(crange, low=low, high=high)
+@@ -651,7 +651,7 @@ def kde(
+     theta : 1d array
+ 
+     """
+-    data = np.array(data, copy=False)
++    data = np.asarray(data)
+     valid = np.logical_not(np.isnan(data))
+ 
+     n = np.sum(valid)
+@@ -660,9 +660,9 @@ def kde(
+         theta = 24
+ 
+     if isinstance(theta, int):
+-        theta = np.arange(theta, dtype=np.float) * 2 * np.pi / theta
++        theta = np.arange(theta, dtype=float) * 2 * np.pi / theta
+     else:
+-        theta = np.array(theta, copy=False).ravel()
++        theta = np.asarray(theta).ravel()
+ 
+     if n == 0:
+         density = np.zeros(len(theta))
+@@ -677,7 +677,7 @@ def kde(
+         bandwidth = float(bandwidth)
+ 
+     if weights is not None:
+-        weights = np.array(weights, copy=False).ravel()
++        weights = np.asarray(weights).ravel()
+         if len(weights) != n:
+             raise ValueError(
+                 "Number of weights is not equal to the number of data points."
+@@ -688,7 +688,7 @@ def kde(
+         density = vonmises.pdf(theta[:, None], bandwidth, loc=data[valid][None, :])
+     else:
+         density = diff(theta[:, None], data[valid][None, :]) <= 0.5 * bandwidth
+-        density = density.astype(np.float) / bandwidth
++        density = density.astype(float) / bandwidth
+ 
+     if weights is not None:
+         density = density * weights[valid][None, :]
+@@ -724,7 +724,7 @@ def hist(data, bins=24):
+     """
+     width = 2 * np.pi / int(bins)
+     count, theta = kde(data, bins, bandwidth=width, kernel="box", normalize=False)
+-    count = (count * width).astype(np.int)
++    count = (count * width).astype(int)
+ 
+     return count, theta, width
+ 
+diff --git a/fklab/statistics/particlefilter/discretegraphmodel.py b/fklab/statistics/particlefilter/discretegraphmodel.py
+index 870fc51..a7c0faf 100644
+--- a/fklab/statistics/particlefilter/discretegraphmodel.py
++++ b/fklab/statistics/particlefilter/discretegraphmodel.py
+@@ -108,7 +108,7 @@ def graph_to_nx(graph, nodes, dx=1):
+     for k, (p, e) in enumerate(zip(graph._polylines, graph._edges)):
+ 
+         Px.append(nx_add_polyline(g, p, [nodes[e[0]], nodes[e[1]]], dx=dx))
+-        Pe.append(np.zeros(len(Px[-1]), dtype=np.int) + k)
++        Pe.append(np.zeros(len(Px[-1]), dtype=int) + k)
+ 
+     Px = graph.edge2path((np.concatenate(Pe), np.concatenate(Px)))
+ 
+@@ -218,7 +218,7 @@ class discrete_graph_state_space:
+             for nbor in nbors:
+                 self._all_states.append([s, nbor])
+ 
+-        self._all_states = np.array(self._all_states, dtype=np.int)
++        self._all_states = np.array(self._all_states, dtype=int)
+ 
+         # map from state tuple to state index
+         self._state_map = {tuple(s): k for k, s in enumerate(self._all_states)}
+@@ -573,7 +573,7 @@ class discrete_graph_model:
+ 
+             state_idx += 1
+ 
+-        transition_matrix = np.row_stack(transition_matrix)
++        transition_matrix = np.vstack(transition_matrix)
+ 
+         self._transition_matrix = transition_matrix
+         self._computed_transition_matrix = True
+@@ -651,7 +651,7 @@ def poisson_stepfcn(mu=3):
+     """
+ 
+     def _inner_fcn(states):
+-        return scipy.stats.poisson.rvs(mu, size=(len(states),)).astype(np.int)
++        return scipy.stats.poisson.rvs(mu, size=(len(states),)).astype(int)
+ 
+     return _inner_fcn
+ 
+diff --git a/fklab/utilities/data_base.py b/fklab/utilities/data_base.py
+index 8d005b3..34a121c 100644
+--- a/fklab/utilities/data_base.py
++++ b/fklab/utilities/data_base.py
+@@ -48,9 +48,9 @@ class DataBase:
+         d = self._data.dtype
+ 
+         def _fmt(t):
+-            if t == np.int:
++            if t == int:
+                 return "%d"
+-            elif t == np.float:
++            elif t == float:
+                 return "%f"
+             else:
+                 return "%s"
+@@ -98,7 +98,7 @@ class DataBase:
+                 t.append(*d)
+             t.print()
+ 
+-    def extend(self, *fields: str, dtype=np.float):
++    def extend(self, *fields: str, dtype=float):
+         r, _ = self._data.shape
+         self._data = np.hstack((self._data, np.zeros((r, len(fields)), dtype=dtype)))
+ 
+diff --git a/fklab/utilities/general.py b/fklab/utilities/general.py
+index 676e207..786ebdc 100644
+--- a/fklab/utilities/general.py
++++ b/fklab/utilities/general.py
+@@ -51,7 +51,7 @@ def check_vector(x, copy=True, real=True):
+ 
+     """
+     try:
+-        x = np.array(x, copy=copy)
++        x = np.array(x, copy=(True if copy else None))
+     except TypeError:
+         raise ValueError("Cannot convert data to numpy array")
+ 
+@@ -86,9 +86,9 @@ def check_vector_list(x, copy=True, same_shape=False, real=True):
+ 
+     """
+     if isinstance(x, np.ndarray):
+-        x = (check_vector(x, copy=copy, real=real),)
++        x = (check_vector(x, copy=(True if copy else None), real=real),)
+     else:
+-        x = tuple([check_vector(y, copy=copy, real=real) for y in x])
++        x = tuple([check_vector(y, copy=(True if copy else None), real=real) for y in x])
+ 
+     if same_shape and len(x) > 1:
+         if not all([x[0].shape == y.shape for y in x]):
+diff --git a/pfc_tt/replay.py b/pfc_tt/replay.py
+index 2db45d2..96444db 100644
+--- a/pfc_tt/replay.py
++++ b/pfc_tt/replay.py
+@@ -219,7 +219,7 @@ class TrajectoryFitter:
+         real_particles, real_weights = self._particle_filter.smooth(candidate)
+ 
+         # compute posteriors
+-        posterior = np.row_stack(
++        posterior = np.vstack(
+             [
+                 pf.discrete_kernel_density(
+                     self._cross_distance_matrix.T,
+diff --git a/utilities.py b/utilities.py
+index 5ed0060..ec27ec0 100644
+--- a/utilities.py
++++ b/utilities.py
+@@ -14,7 +14,6 @@ import scipy.stats as scistats
+ import random
+ 
+ import fklab.signals.filter.filter as fklabfilter
+-import fklab.radon.radon as radon
+ import fklab.geometry
+ 
+ # All decoded ripples and classification results are stored in one HDF5 file:
+@@ -166,6 +165,7 @@ def radon_line_fitting(posterior,time_vector,grid_vector_lims):
+             weight (float) - the average posterior probabilities under the curve
+             plottedline - the fitted trajectory
+             """
++    import fklab.radon.radon as radon #needs the compiled radon extension
+             
+     scores = []
+     plottedlines=[]
+-- 
+2.43.0
+

@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import matplotlib.style as _style
 import matplotlib.transforms
 import numpy as np
-import pkg_resources as _pkg
+import importlib as _importlib
 
 from fklab.version._core_version._version import __version__
 
@@ -35,10 +35,12 @@ __all__ = [
 
 
 def install_custom_stylesheets(pkg):
-    _stylesheets = _pkg.resource_filename(pkg, "stylesheets")
+    _stylesheets = str(
+        _pathlib.Path(_importlib.import_module(pkg).__file__).parent / "stylesheets"
+    )
 
-    _atexit.unregister(_pkg.cleanup_resources)  # make sure it is only registered once
-    _atexit.register(_pkg.cleanup_resources)
+    if not _pathlib.Path(_stylesheets).is_dir():
+        return ()
 
     styles = _pathlib.Path(_stylesheets).glob("*.mplstyle")
     styles = tuple(x.stem for x in styles)

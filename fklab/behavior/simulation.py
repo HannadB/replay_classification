@@ -216,14 +216,14 @@ def generate_trajectory(
     lasttime = t0
 
     # randomly pick starting model
-    current_model = np.random.choice(np.arange(nmodels, dtype=np.int))
+    current_model = np.random.choice(np.arange(nmodels, dtype=int))
 
     m = []
 
     for b in range(nbatch):
         # select model
         new_model = np.random.choice(
-            np.arange(nmodels, dtype=np.int), p=transitions[current_model]
+            np.arange(nmodels, dtype=int), p=transitions[current_model]
         )
 
         if b == 1 or current_model != new_model:

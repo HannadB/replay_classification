@@ -108,7 +108,7 @@ def graph_to_nx(graph, nodes, dx=1):
     for k, (p, e) in enumerate(zip(graph._polylines, graph._edges)):
 
         Px.append(nx_add_polyline(g, p, [nodes[e[0]], nodes[e[1]]], dx=dx))
-        Pe.append(np.zeros(len(Px[-1]), dtype=np.int) + k)
+        Pe.append(np.zeros(len(Px[-1]), dtype=int) + k)
 
     Px = graph.edge2path((np.concatenate(Pe), np.concatenate(Px)))
 
@@ -218,7 +218,7 @@ class discrete_graph_state_space:
             for nbor in nbors:
                 self._all_states.append([s, nbor])
 
-        self._all_states = np.array(self._all_states, dtype=np.int)
+        self._all_states = np.array(self._all_states, dtype=int)
 
         # map from state tuple to state index
         self._state_map = {tuple(s): k for k, s in enumerate(self._all_states)}
@@ -573,7 +573,7 @@ class discrete_graph_model:
 
             state_idx += 1
 
-        transition_matrix = np.row_stack(transition_matrix)
+        transition_matrix = np.vstack(transition_matrix)
 
         self._transition_matrix = transition_matrix
         self._computed_transition_matrix = True
@@ -651,7 +651,7 @@ def poisson_stepfcn(mu=3):
     """
 
     def _inner_fcn(states):
-        return scipy.stats.poisson.rvs(mu, size=(len(states),)).astype(np.int)
+        return scipy.stats.poisson.rvs(mu, size=(len(states),)).astype(int)
 
     return _inner_fcn
 

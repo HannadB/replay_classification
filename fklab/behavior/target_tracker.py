@@ -710,7 +710,7 @@ class NeuralynxDataLoader:
 
                 # only focus on frames for which we have not found this color diode yet
                 selection = np.logical_and(
-                    valid, np.in1d(exists, remaining[c], assume_unique=True)
+                    valid, np.isin(exists, remaining[c], assume_unique=True)
                 )
 
                 # do the target have the right color?

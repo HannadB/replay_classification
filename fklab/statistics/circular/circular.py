@@ -287,7 +287,7 @@ def median(theta):
     n = theta.size
 
     if n == 0:
-        return (np.NaN, np.NaN, np.NaN)
+        return (np.nan, np.nan, np.nan)
 
     if n == 1:
         return (theta, 0, 0)
@@ -580,10 +580,10 @@ def inrange(theta, crange=[], low=0.0, high=2 * np.pi):
     crange = np.asarray(crange)
 
     if crange.size == 0:
-        return np.zeros(theta.shape, dtype=np.bool)
+        return np.zeros(theta.shape, dtype=bool)
 
     if crange[0] == crange[1]:
-        return np.ones(theta.shape, dtype=np.bool)
+        return np.ones(theta.shape, dtype=bool)
 
     theta = wrap(theta, low=low, high=high)
     crange = wrap(crange, low=low, high=high)
@@ -651,7 +651,7 @@ def kde(
     theta : 1d array
 
     """
-    data = np.array(data, copy=False)
+    data = np.asarray(data)
     valid = np.logical_not(np.isnan(data))
 
     n = np.sum(valid)
@@ -660,9 +660,9 @@ def kde(
         theta = 24
 
     if isinstance(theta, int):
-        theta = np.arange(theta, dtype=np.float) * 2 * np.pi / theta
+        theta = np.arange(theta, dtype=float) * 2 * np.pi / theta
     else:
-        theta = np.array(theta, copy=False).ravel()
+        theta = np.asarray(theta).ravel()
 
     if n == 0:
         density = np.zeros(len(theta))
@@ -677,7 +677,7 @@ def kde(
         bandwidth = float(bandwidth)
 
     if weights is not None:
-        weights = np.array(weights, copy=False).ravel()
+        weights = np.asarray(weights).ravel()
         if len(weights) != n:
             raise ValueError(
                 "Number of weights is not equal to the number of data points."
@@ -688,7 +688,7 @@ def kde(
         density = vonmises.pdf(theta[:, None], bandwidth, loc=data[valid][None, :])
     else:
         density = diff(theta[:, None], data[valid][None, :]) <= 0.5 * bandwidth
-        density = density.astype(np.float) / bandwidth
+        density = density.astype(float) / bandwidth
 
     if weights is not None:
         density = density * weights[valid][None, :]
@@ -724,7 +724,7 @@ def hist(data, bins=24):
     """
     width = 2 * np.pi / int(bins)
     count, theta = kde(data, bins, bandwidth=width, kernel="box", normalize=False)
-    count = (count * width).astype(np.int)
+    count = (count * width).astype(int)
 
     return count, theta, width
 

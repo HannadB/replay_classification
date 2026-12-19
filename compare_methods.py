@@ -192,7 +192,7 @@ for N in range(Ndecodedripples):
     replay.append( replay_segments['posteriors'] )
     timebins.append( replay_segments['time_segments'] )
         
-allmethods = ['PF','linear','isotonic','manual']
+allmethods = ['crw','linear','isotonic','manual']
 characteristics = ['multiple directions','multiple speeds',
                    'trajectories outside the 4 common ones','large jumps']
 largejumps=[]
@@ -260,10 +260,10 @@ for m in allmethods:
 
 #%% Plot examples of multi-arm maze trajectories
 
-allmethods = ['PF','linear','isotonic','manual']
+allmethods = ['crw','linear','isotonic','manual']
 allcolors = ['grey','orange','pink','turquoise']
 
-method1 = 'PF' #PF #pick one method to compare with
+method1 = 'crw' #PF #pick one method to compare with
 method2 = 'linear' #,'linear' or 'isotonic'
 
 plotexamples=True

@@ -219,7 +219,7 @@ class TrajectoryFitter:
         real_particles, real_weights = self._particle_filter.smooth(candidate)
 
         # compute posteriors
-        posterior = np.row_stack(
+        posterior = np.vstack(
             [
                 pf.discrete_kernel_density(
                     self._cross_distance_matrix.T,

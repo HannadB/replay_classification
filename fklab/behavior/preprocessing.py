@@ -50,7 +50,7 @@ def check_inclusion(xy, include_regions=[], exclude_regions=[], invalid_prior=No
         inclusive regions and outside all of the exclusive regions.
     """
     if invalid_prior is None:
-        invalid_prior = np.zeros(len(xy), dtype=np.bool)
+        invalid_prior = np.zeros(len(xy), dtype=bool)
 
     if not isinstance(include_regions, (tuple, list)):
         include_regions = [include_regions]
@@ -128,7 +128,7 @@ def remove_jumps(t, xy, jumpsize, jumpduration=0.1):
             # and now we detected a jump back within the maximum allowed duration
             # or this a long jump
             if dx < jumpduration:
-                xy[last_valid:idx, :] = np.NaN
+                xy[last_valid:idx, :] = np.nan
                 jumps.append([last_valid, idx])
 
             found_jump = False
@@ -225,8 +225,8 @@ def check_diode_distance(diode1, diode2, threshold=1.5):
     # invalidate diode coordinates when diode distance is out of range
     invalid = np.logical_or(distance < lowbound, distance > highbound)
 
-    diode1[invalid, :] = np.NaN
-    diode2[invalid, :] = np.NaN
+    diode1[invalid, :] = np.nan
+    diode2[invalid, :] = np.nan
 
     return diode1, diode2, (stats[1], (lowbound, highbound))
 
@@ -515,7 +515,7 @@ def correct_diode_coordinates(
                 include_regions=regions.get("include_regions", []),
                 exclude_regions=regions.get("exclude_regions", []),
             )
-            d[np.logical_not(valid), :] = np.NaN
+            d[np.logical_not(valid), :] = np.nan
 
     # to do: remove time windows
     windows = None
@@ -528,7 +528,7 @@ def correct_diode_coordinates(
         windows = Segment(windows)
         invalid = windows.contains(t)[0]
         for d in diodes:
-            d[invalid, :] = np.NaN
+            d[invalid, :] = np.nan
 
     if isinstance(jumps, bool):
         jumps = dict(enabled=jumps)

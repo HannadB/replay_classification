@@ -193,8 +193,8 @@ def build_theta_vector(nx, ny, dx=1.0, dy=1.0, thetarange=None, oversampling=1.0
     ymin = -dy * (ny - 1) / 2.0
 
     dtheta = dy / (val * np.sqrt(xmin ** 2 + ymin ** 2))
-    nt = np.ceil(np.diff(thetarange) / dtheta)
-    dtheta = np.diff(thetarange) / nt
+    nt = float(np.ceil(np.diff(thetarange) / dtheta)[0])
+    dtheta = float(np.diff(thetarange)[0]) / nt
 
     theta = np.linspace(thetarange[0], thetarange[1], int(nt * oversampling))
 
@@ -336,7 +336,7 @@ class RadonTransform(radonc.Radon):
                     # should not happen
                     raise Exception("Internal error: unrecognized integral method.")
         else:
-            pad = 0 if self.pad is np.NaN else self.pad
+            pad = 0 if self.pad is np.nan else self.pad
             val = np.full(data.shape[1 - ax], float(pad))
 
         if self.pad != PadMethod.Random:
@@ -398,7 +398,7 @@ class RadonTransform(radonc.Radon):
         elif self.pad == PadMethod.Random:
             idx = [None] * 2
             idx[ax] = np.random.randint(data.shape[ax], size=(data.shape[1 - ax],))
-            idx[1 - ax] = np.arange(data.shape[1 - ax], dtype=np.int)
+            idx[1 - ax] = np.arange(data.shape[1 - ax], dtype=int)
             val = data[tuple(idx)]
         else:
             val = np.full(data.shape[1 - ax], float(self.pad))

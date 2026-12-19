@@ -199,7 +199,7 @@ class FastSpectrogram(AxesImage):
         b = np.round((b[:, 0] - self._start_time) * self._fs).astype(np.int64)
 
         # convert window size to samples
-        winsz = np.int(np.round(self._window_size * self._fs))
+        winsz = int(np.round(self._window_size * self._fs))
 
         # remove invalid bins
         b = b[np.logical_and(b >= 0, (b + winsz) <= len(self._data))]

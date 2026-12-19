@@ -14,7 +14,6 @@ import scipy.stats as scistats
 import random
 
 import fklab.signals.filter.filter as fklabfilter
-import fklab.radon.radon as radon
 import fklab.geometry
 
 # All decoded ripples and classification results are stored in one HDF5 file:
@@ -166,6 +165,7 @@ def radon_line_fitting(posterior,time_vector,grid_vector_lims):
             weight (float) - the average posterior probabilities under the curve
             plottedline - the fitted trajectory
             """
+    import fklab.radon.radon as radon #needs the compiled radon extension
             
     scores = []
     plottedlines=[]

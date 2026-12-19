@@ -340,7 +340,7 @@ def aspoints(x, ndim=2, copy=True):
     (n,ndim) array
 
     """
-    x = np.array(x, copy=copy, ndmin=2)
+    x = np.array(x, copy=(True if copy else None), ndmin=2)
 
     ndim = int(ndim)
 

@@ -2053,7 +2053,7 @@ class graph(path):
         numnodes = nodes.shape[0]
 
         # make sure all polylines and nodes are connected
-        if np.any(edges < 0) or not np.all(np.in1d(edges, np.arange(numnodes))):
+        if np.any(edges < 0) or not np.all(np.isin(edges, np.arange(numnodes))):
             raise ValueError("Polylines and nodes are not all connected.")
 
         if np.any(edges[:, 0] == edges[:, 1]):

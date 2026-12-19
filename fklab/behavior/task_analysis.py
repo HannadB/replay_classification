@@ -189,7 +189,7 @@ def detect_trajectories(
         greedyStop=revisit_end,
     )
 
-    selection = np.ones(len(trajectories), dtype=np.bool)
+    selection = np.ones(len(trajectories), dtype=bool)
 
     for k, traj in enumerate(trajectories.asindex(t)):
         # check if trajectories avoid all exclude regions
@@ -199,7 +199,7 @@ def detect_trajectories(
                 break
 
     trajectories = trajectories[selection]
-    selection = np.ones(len(trajectories), dtype=np.bool)
+    selection = np.ones(len(trajectories), dtype=bool)
 
     for k, traj in enumerate(trajectories.asindex(t)):
 

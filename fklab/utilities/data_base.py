@@ -48,9 +48,9 @@ class DataBase:
         d = self._data.dtype
 
         def _fmt(t):
-            if t == np.int:
+            if t == int:
                 return "%d"
-            elif t == np.float:
+            elif t == float:
                 return "%f"
             else:
                 return "%s"
@@ -98,7 +98,7 @@ class DataBase:
                 t.append(*d)
             t.print()
 
-    def extend(self, *fields: str, dtype=np.float):
+    def extend(self, *fields: str, dtype=float):
         r, _ = self._data.shape
         self._data = np.hstack((self._data, np.zeros((r, len(fields)), dtype=dtype)))
 

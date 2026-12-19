@@ -51,7 +51,7 @@ def check_vector(x, copy=True, real=True):
 
     """
     try:
-        x = np.array(x, copy=copy)
+        x = np.array(x, copy=(True if copy else None))
     except TypeError:
         raise ValueError("Cannot convert data to numpy array")
 
@@ -86,9 +86,9 @@ def check_vector_list(x, copy=True, same_shape=False, real=True):
 
     """
     if isinstance(x, np.ndarray):
-        x = (check_vector(x, copy=copy, real=real),)
+        x = (check_vector(x, copy=(True if copy else None), real=real),)
     else:
-        x = tuple([check_vector(y, copy=copy, real=real) for y in x])
+        x = tuple([check_vector(y, copy=(True if copy else None), real=real) for y in x])
 
     if same_shape and len(x) > 1:
         if not all([x[0].shape == y.shape for y in x]):

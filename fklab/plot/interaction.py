@@ -1180,7 +1180,7 @@ class iPolygon(Polygon):
 def _method_axes(points, pointer):
 
     if len(points) == 0 or (len(points) == 1 and pointer is None):
-        center = [np.NaN, np.NaN]
+        center = [np.nan, np.nan]
         width = 0.0
         height = 0.0
         angle = 0.0
@@ -1218,7 +1218,7 @@ def _method_diagonal(points, pointer):
     angle = 0.0
 
     if len(points) == 0 or (len(points) == 1 and pointer is None):
-        center = [np.NaN, np.NaN]
+        center = [np.nan, np.nan]
         width = 0.0
         height = 0.0
     elif len(points) == 1:
@@ -1236,7 +1236,7 @@ def _method_diagonal(points, pointer):
 def _method_center_size(points, pointer):
 
     if len(points) == 0:
-        center = [np.NaN, np.NaN]
+        center = [np.nan, np.nan]
         width = height = 0.0
         angle = 0.0
     elif len(points) == 1:
@@ -1258,7 +1258,7 @@ def _method_center_size(points, pointer):
 def _method_center_axes(points, pointer):
 
     if len(points) == 0:
-        center = [np.NaN, np.NaN]
+        center = [np.nan, np.nan]
         width = height = 0.0
         angle = 0.0
     elif len(points) == 1:
@@ -1378,7 +1378,7 @@ def create_boxed_shape(ax, method="center-size", shape="rectangle"):
         x = [
             ctr[0] - 0.5 * sz[0] * np.cos(angle),
             ctr[0] + 0.5 * sz[0] * np.cos(angle),
-            np.NaN,
+            np.nan,
             ctr[0] - 0.5 * sz[-1] * np.cos(angle + 0.5 * np.pi),
             ctr[0] + 0.5 * sz[-1] * np.cos(angle + 0.5 * np.pi),
         ]
@@ -1386,7 +1386,7 @@ def create_boxed_shape(ax, method="center-size", shape="rectangle"):
         y = [
             ctr[1] - 0.5 * sz[0] * np.sin(angle),
             ctr[1] + 0.5 * sz[0] * np.sin(angle),
-            np.NaN,
+            np.nan,
             ctr[1] - 0.5 * sz[-1] * np.sin(angle + 0.5 * np.pi),
             ctr[1] + 0.5 * sz[-1] * np.sin(angle + 0.5 * np.pi),
         ]

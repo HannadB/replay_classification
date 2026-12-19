@@ -134,7 +134,7 @@ def construct_filter(band, fs=1.0, transition_width="25%", attenuation=60):
     N = N + (N + 1) % 2
 
     h = scipy.signal.firwin(
-        N, band, window=("kaiser", beta), pass_zero=pass_zero, scale=False, nyq=fs / 2.0
+        N, band, window=("kaiser", beta), pass_zero=pass_zero, scale=False, fs=fs
     )
 
     return h
@@ -798,7 +798,7 @@ def contrast_frequency_bands(
     if not kind in ("power", "power x frequency", "envelope"):
         raise ValueError("Unknown value for kind argument.")
 
-    all_bands = np.row_stack([target, contrast])
+    all_bands = np.vstack([target, contrast])
 
     if not isinstance(signal, (list, tuple)):
         signal = [signal]

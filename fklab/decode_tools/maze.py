@@ -293,9 +293,9 @@ def prepare_maze_stimulus(
 
     if not select_position is None and callable(select_position):
         invalid_stimulus = np.logical_or(invalid_stimulus, ~select_position(position))
-        # position[invalid_stimulus] = np.NaN
+        # position[invalid_stimulus] = np.nan
         # if not direction is None:
-        #    direction[invalid_stimulus] = np.NaN
+        #    direction[invalid_stimulus] = np.nan
 
     valid_epochs = fklab.segments.Segment.fromlogical(
         ~invalid_stimulus, time, interpolate=True
@@ -735,7 +735,7 @@ def analyze_decoding_error(cvresults, percentile, maze_nodes=None, direction=Tru
 
 
 def ecdf(x):
-    return np.sort(x), np.arange(1, len(x) + 1, dtype=np.float) / len(x)
+    return np.sort(x), np.arange(1, len(x) + 1, dtype=float) / len(x)
 
 
 def visualize_decoding_error(

@@ -196,11 +196,11 @@ def segment_invert(segments):
     segments = check_segments(segments, copy=False)
     segments = segment_remove_overlap(segments)
     n = len(segments)
-    seg = np.concatenate(([-np.Inf], segments.ravel(), [np.Inf])).reshape((n + 1, 2))
-    if np.all(seg[0, :] == [-np.Inf, -np.Inf]):
+    seg = np.concatenate(([-np.inf], segments.ravel(), [np.inf])).reshape((n + 1, 2))
+    if np.all(seg[0, :] == [-np.inf, -np.inf]):
         seg = np.delete(seg, 0, 0)
 
-    if np.all(seg[-1, :] == [np.Inf, np.Inf]):
+    if np.all(seg[-1, :] == [np.inf, np.inf]):
         seg = np.delete(seg, -1, 0)
 
     return seg

@@ -253,7 +253,7 @@ def event_bursts(events, intervals=None, nevents=None, marks=None):
     if intervals is None:
         intervals = [0.003, 0.015]
     if nevents is None:
-        nevents = [2, np.Inf]
+        nevents = [2, np.inf]
 
     max_interval = intervals[-1]
     min_interval = intervals[0]
@@ -1270,7 +1270,7 @@ def peri_event_density(
     grid_points = np.linspace(*lags, npoints)
     kde_grid = kde_space.grid([grid_points])
 
-    yy = np.empty((npoints, len(events), len(triggers)), dtype=np.float)
+    yy = np.empty((npoints, len(events), len(triggers)), dtype=float)
 
     for t, trigger in enumerate(triggers):
         if not segments is None and unbiased:

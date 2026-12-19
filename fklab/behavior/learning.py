@@ -473,7 +473,7 @@ def example_behavioral_analysis(choices, outcomes=None, alpha=0.05, **kwargs):
     for k, v in analyses.items():
 
         # construct vector with trial outcomes
-        outcome = np.zeros(ntrials, dtype=np.int)
+        outcome = np.zeros(ntrials, dtype=int)
         outcome[task_patterns[v[0]]] = 1
 
         # select the all trials of the right type
@@ -532,7 +532,7 @@ def example_behavioral_analysis_wmaze(choices, outcomes=None, alpha=0.05, **kwar
     for k, v in analyses.items():
 
         # construct vector with trial outcomes
-        outcome = np.zeros(ntrials, dtype=np.int)
+        outcome = np.zeros(ntrials, dtype=int)
         outcome[task_patterns[v[0]]] = 1
 
         # select all trials of the right type
@@ -585,7 +585,7 @@ def plot_trial_bands(
     artists : dict
 
     """
-    ntrials = np.array(ntrials, dtype=np.int)
+    ntrials = np.array(ntrials, dtype=int)
 
     if ntrials.ndim == 1:
         seg_start = np.concatenate([[0], np.cumsum(ntrials[:-1])])
@@ -829,14 +829,14 @@ class BinaryResponseSet(collections.abc.Mapping):
             value is a scalar or str, then the same value will be set for all trials.
 
         """
-        self._response = np.asarray(response, dtype=np.bool).ravel()
+        self._response = np.asarray(response, dtype=bool).ravel()
 
         N = len(self._response)
 
         if trials is None:
             self._trials = np.arange(N) + 1
         else:
-            self._trials = np.asarray(trials, dtype=np.int)
+            self._trials = np.asarray(trials, dtype=int)
 
         if len(self._trials) != N:
             raise ValueError("Invalid size for trials.")
@@ -864,7 +864,7 @@ class BinaryResponseSet(collections.abc.Mapping):
             ):
                 val = np.array([val] * N)
             else:
-                val = np.array(val, copy=False).ravel()
+                val = np.asarray(val).ravel()
 
             if len(val) != N:
                 raise ValueError("Invalid size for extra key '{}''".format(key))

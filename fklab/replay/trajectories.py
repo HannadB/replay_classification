@@ -23,7 +23,10 @@ import scipy.interpolate
 from sklearn.isotonic import IsotonicRegression
 
 from fklab.statistics.core import monte_carlo_pvalue
-import fklab.radon
+try:
+    import fklab.radon
+except ImportError:  # compiled radon extension not built: only the radon-based fits are unavailable
+    pass
 from .shuffle import *
 from .isotonic import IsotonicL1Regression
 

@@ -803,7 +803,7 @@ class NlxFileTimedBuffers(NlxFileBase):
 
     def record2sample(self, record):
         """Convert record indices to sample indices."""
-        return np.int(record * self.nsamples)
+        return int(record * self.nsamples)
 
     def aliasing(self):
         """Check if data suffers from potential aliasing."""
@@ -866,7 +866,7 @@ class NlxFileTimedBuffers(NlxFileBase):
 
         if self._clip:
             clip_value = self.header["ADMaxValue"] * np.abs(scale)
-            data = data.astype(np.float, copy=False)  # force cast to float
+            data = data.astype(float, copy=False)  # force cast to float
             data[np.logical_or(data >= clip_value, data <= -clip_value)] = np.nan
 
         return data
