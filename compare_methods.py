@@ -55,15 +55,15 @@ armsegments = fklab.segments.Segment([[0,60],[60,120],[120,180],[180,240]])
             
 #%% Compare different methods of classification
 
-allmethods = ['PF','linear','isotonic','manual']
+allmethods = ['crw','linear','isotonic','manual']
 allcolors = ['grey','orange','pink','turquoise']
 
-method1 = 'PF' #PF #pick one method to compare with
+method1 = 'crw' #PF #pick one method to compare with
 methods2 = ['linear','isotonic','manual'] #a list of other methods (can also be only one)
 
 plotexamples=False
 plotratemaps=False
-plotpfc=True
+plotpfc=False
 
 scoring1 = np.hstack( utilities.load_results(method1+"_scoring") )
 
@@ -82,7 +82,7 @@ for M in range(len(methods2)):
       set_labels = ("",""), #(method1,method2),
       alpha=0.75)
     if savefigs:
-        plt.savefig(figurefolder+"Fig_6_overlap_"+M+".svg")
+        plt.savefig(figurefolder+"Fig_6_overlap_"+method2+".svg")
     plt.show()
     
     """ plotting the mpfc modulation """

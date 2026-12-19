@@ -27,6 +27,7 @@ Clone the repositoy, open a terminal (Linux/macOS) or an Anaconda Prompt (Window
 cd path/to/your/replay_classification
 conda env create -f environment.yml
 conda activate replay
+python -m pip install -e .
 spyder
 ```
 

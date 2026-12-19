@@ -14,7 +14,7 @@ import scipy.stats as scistats
 import random
 
 import fklab.signals.filter.filter as fklabfilter
-#import fklab.radon.radon as radon
+import fklab.radon.radon as radon
 import fklab.geometry
 
 # All decoded ripples and classification results are stored in one HDF5 file:
@@ -110,7 +110,7 @@ def combine_pvalues(pvalues,pvalmeth='pearson',alpha=0.05):
     elif pvalmeth=='either':
         pval = np.min(pvalues)
     elif pvalmeth=='pearson': #for scipy 1.7.3, pearsons p-value should be inverted
-        pval =  1 - scistats.combine_pvalues(pvalues, method=pvalmeth)[1]
+        pval =  scistats.combine_pvalues(pvalues, method=pvalmeth)[1]
     elif pvalmeth=='fisher':
         pval =  scistats.combine_pvalues(pvalues, method=pvalmeth)[1]
         

@@ -1,13 +1,23 @@
-# conda env create -f environment.yml && conda activate replay
 name: replay
 channels:
   - conda-forge
 dependencies:
   - python=3.11
-  - spyder=5.5
+  - numpy=2.2
+  - scipy=1.15
+  - matplotlib=3.10
+  - matplotlib-venn
+  - h5py
+  - pandas
+  - pyyaml
+  - scikit-learn
+  - numba
+  - joblib
+  - networkx
+  - filterpy
+  - regex
+  - seaborn
+  - pybind11
+  - setuptools
+  - spyder
   - pip
-  - cxx-compiler   # for the optional radon extension (linear fit)
-  - pip:
-      - -r requirements-lock.txt
-      - -e .
-
