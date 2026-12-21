@@ -14,10 +14,17 @@ import functools
 import fklab.replay
 import pfc_tt
 
-#%%
+#%% figure settings
 
 savefigs = True
 figurefolder = "figures/"
+
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
+
 
 #%% plot the maze representation
 
@@ -49,8 +56,11 @@ startpos = 210 #pick one position to show
 plt.axhline(startpos,color='r')
 plt.axvline(startpos,color='r')
 
+plt.xlabel('position (cm)')
+plt.ylabel('position (cm)')
+
 if savefigs:
-    plt.savefig(figurefolder+"Fig_1_left.svg")
+    plt.savefig(figurefolder+"Fig_1a.svg")
     
 # plot the distances in the shape of the maze
 P1= [0,60]
@@ -79,8 +89,10 @@ distances = np.hstack( [ maze_data['distances'][startpos, POS] for POS in closes
 utilities.plot_ratemap(rate=abs(distances),plottype='color_dots',scale_factor=100,binsize=5,label='distance (cm)',
                        plotdot = [startpos])
 
+plt.yticks([])
+plt.xticks([])
 if savefigs:
-    plt.savefig(figurefolder+"Fig_1_right.svg")
+    plt.savefig(figurefolder+"Fig_1b.svg")
 
 #%% plot a graphic representation of the two shuffles
 
@@ -240,7 +252,7 @@ for P,method in enumerate(methods):
             colorfig[R,C]= pval
     
     
-    ax[P].set_title(method)
+    ax[P].set_title(method,size=15)
     im=ax[P].imshow(colorfig, extent=[test1[0],test1[-1],test2[0],test2[-1]],
                aspect='auto',origin='lower',cmap='viridis',vmin=0,vmax=0.1,alpha=0.7)
     

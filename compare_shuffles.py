@@ -31,6 +31,12 @@ Ndecodedripples = 500 #the amount of decoded ripples to analyze
 savefigs = True
 figurefolder = "figures/"
 
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
+
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
 
@@ -145,6 +151,7 @@ if plotpfc:
     
     #plot the pfc modulation
     fig,ax = utilities.plot_pfc(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
+    plt.ylim(-0.5,0.8)
     if savefigs:
         plt.savefig(figurefolder+'Fig_5a_left.svg')
     plt.show()

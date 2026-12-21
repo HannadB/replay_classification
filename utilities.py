@@ -552,11 +552,13 @@ def plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha
         
         #take a random population of the same size to compare it with
         Nshuffle = 1000
+        rng = np.random.default_rng(0) # do the randomization with a fixed seed, so the shuffled values are reproducible
+        shuffledindex = [rng.integers(0, len(allpfc), size=len(scoringindex)) for n in range(Nshuffle)]
+        
         shuffled_scores=np.empty(Nshuffle)
         for S in range(Nshuffle):
 
-            shuffledindex = random.sample(range(0, len(allpfc)), len(scoringindex))
-            shuffledamps = np.vstack(allpfc)[shuffledindex,:]
+            shuffledamps = np.vstack(allpfc)[shuffledindex[S],:]
             tempmean = np.mean( shuffledamps[:,pfc_settings['zerobins']],axis=1)
             shuffled_scores[S] = np.mean(tempmean)
 
@@ -570,7 +572,10 @@ def plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha
         else: #do a left tailed test
             pval = ( np.sum(shuffled_scores>=score) + 1. ) / (Nshuffle+1)
         meanshuffle = np.mean(shuffled_scores)
-        print(methods[R]+': M='+str(round(score,3))+', shuffled population: M='+str(round(meanshuffle,3))+', p='+str(round(pval,3)))
+        
+        pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
+        ax[R].set_title(pstring)
+        print(methods[R]+': M='+str(round(score,3))+', shuffled population: M='+str(round(meanshuffle,3))+', '+pstring)
         
     print(' ')
     plt.xlim(0,200)

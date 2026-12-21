@@ -31,6 +31,12 @@ Ndecodedripples = 500 #the number of decoded ripples to analyze (max 500)
 savefigs = True
 figurefolder = "figures/"
 
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
+
 settings = utilities.get_decodingsettings('HC') #load the settings used for decoding
 traject_options = settings['traject_options'] #parameters for the correlated random walk
 
@@ -199,7 +205,7 @@ largejumps=[]
         
 for m in allmethods:
     
-    print(m+' method:')
+    print('========= '+m+' method =========')
     print(' ')
     for groupvar in groupvars:
         print('looking at '+groupvar+' classifications')
@@ -269,6 +275,13 @@ method2 = 'linear' #,'linear' or 'isotonic'
 plotexamples=True
 plotratemaps=True
 
+saveexamples = True
+figurepanel = 'a' if method2=='linear' else 'b'
+if method2=='linear': #pick some examples to save for the figure
+    save_ts = [4,9]
+elif method2=='isotonic':
+    save_ts = [0,2]
+
 scoring1 = np.hstack( utilities.load_results(method1+"_scoring") )
 
 scoring2 = np.hstack( utilities.load_results(method2+"_scoring") )
@@ -281,8 +294,9 @@ linefits1 = utilities.load_results(method1+"_linefits")
     
 linefits2 = utilities.load_results(method2+"_linefits")
             
-exampletitles = ['Both methods agree']
+exampletitle = 'compare '+method1+' vs '+method2+', trajectory '
 agreements = [True,True]
+count_t = 0
     
 findexamples = np.intersect1d( np.flatnonzero(scoring1==agreements[0]),
                               np.flatnonzero(scoring2==agreements[1]) )
@@ -308,27 +322,42 @@ for N in findexamples:
         timeextent = replay.shape[0] * settings['decode_bin_replay']
         
         plt.figure(dpi=400)
-        plt.title(exampletitles[0])
+        plt.title(exampletitle+str(count_t))
         plt.imshow(replay.T,cmap='Greys',aspect='auto',origin='lower',
                    extent = [0,timeextent,0,replay.shape[1]],
                    vmin=0,vmax=0.8)
-        plt.xticks(timebins.start - timebins.start[0])
-        plt.yticks([0,12,24,36,48],[0,60,120,180,240])
-        plt.colorbar()
+        plt.xticks(timebins.start - timebins.start[0],['']*len(timebins.start))
+        plt.yticks([0,12,24,36,48],['','','','',''])
+        #plt.colorbar()
         #plot the line fits 
         if agreements[0]:
             plt.plot(time_vector,linefits1[N],marker='o',color=color1,alpha=0.8)
         if agreements[1]:            
             plt.plot(time_vector,linefits2[N],marker='o',color=color2,alpha=0.8)
-
+        if saveexamples and count_t in save_ts:
+            plt.savefig(figurefolder+'Fig_7'+figurepanel+'_trajectory_'+str(count_t)+'.svg')
         plt.show()
 
         rate1 = np.zeros(48)
         for POS in linefits1[N]:
             rate1[POS]+=1
         utilities.plot_ratemap(rate=rate1,plottype='size',scale_factor=100,color=color1)
+        plt.xticks([])
+        plt.yticks([])
+        plt.title(exampletitle+str(count_t))
+        if saveexamples and count_t in save_ts:
+            plt.savefig(figurefolder+'Fig_7'+figurepanel+'_ratemap_'+method1+'_'+str(count_t)+'.svg')
+        plt.show()
             
         rate2 = np.zeros(48)
         for POS in linefits2[N]:
             rate2[round(POS)]+=1
         utilities.plot_ratemap(rate=rate2,plottype='size',scale_factor=100,color=color2)
+        plt.xticks([])
+        plt.yticks([])
+        plt.title(exampletitle+str(count_t))
+        if saveexamples and count_t in save_ts:
+            plt.savefig(figurefolder+'Fig_7'+figurepanel+'_ratemap_'+method2+'_'+str(count_t)+'.svg')
+        plt.show()
+        
+        count_t+=1
