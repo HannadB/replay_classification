@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-21T16:49:34.688263</dc:date>
+    <dc:date>2026-12-21T20:52:27.000635</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,7 +43,7 @@ C 103.298983 162.577729 108.063273 179.382724 117.0576 193.970522
 C 126.051927 208.558319 138.927036 220.362467 154.239149 228.059282 
 C 169.551262 235.756096 186.705801 239.046706 203.779106 237.562112 
 C 220.852411 236.077517 237.181515 229.875366 250.93532 219.65115 
-" clip-path="url(#pbc932e069f)" style="fill: #808080; opacity: 0.75"/>
+" clip-path="url(#p6bb1d36f1b)" style="fill: #808080; opacity: 0.75"/>
    </g>
    <g id="patch_3">
     <path d="M 250.93532 71.22885 
@@ -59,7 +59,7 @@ C 339.501017 134.425148 337.086532 123.543012 332.428003 113.561775
 C 327.769475 103.580539 320.979162 94.740727 312.536402 87.666352 
 C 304.093643 80.591978 294.201886 75.453517 283.559405 72.6137 
 C 272.916924 69.773883 261.780176 69.301143 250.93532 71.22885 
-" clip-path="url(#pbc932e069f)" style="fill: #ffc0cb; opacity: 0.75"/>
+" clip-path="url(#p6bb1d36f1b)" style="fill: #ffc0cb; opacity: 0.75"/>
    </g>
    <g id="patch_4">
     <path d="M 250.93532 219.65115 
@@ -71,7 +71,7 @@ C 233.509848 74.326284 217.720019 83.464394 206.352942 97.030187
 C 194.985865 110.59598 188.752162 127.741379 188.752162 145.44 
 C 188.752162 163.138621 194.985865 180.28402 206.352942 193.849813 
 C 217.720019 207.415606 233.509848 216.553716 250.93532 219.65115 
-" clip-path="url(#pbc932e069f)" style="fill: #ffe0e8; opacity: 0.75"/>
+" clip-path="url(#p6bb1d36f1b)" style="fill: #ffe0e8; opacity: 0.75"/>
    </g>
    <g id="text_1">
     <!-- 89 -->
@@ -609,7 +609,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pbc932e069f">
+  <clipPath id="p6bb1d36f1b">
    <rect x="84.888707" y="34.56" width="273.022586" height="221.76"/>
   </clipPath>
  </defs>

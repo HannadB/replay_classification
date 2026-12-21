@@ -553,7 +553,7 @@ def plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha
         #take a random population of the same size to compare it with
         Nshuffle = 1000
         rng = np.random.default_rng(0) # do the randomization with a fixed seed, so the shuffled values are reproducible
-        shuffledindex = [rng.integers(0, len(allpfc), size=len(scoringindex)) for n in range(Nshuffle)]
+        shuffledindex = [rng.choice(len(allpfc), size=len(scoringindex), replace=False) for n in range(Nshuffle)]
         
         shuffled_scores=np.empty(Nshuffle)
         for S in range(Nshuffle):

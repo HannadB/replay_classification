@@ -110,24 +110,10 @@ for M in range(len(methods2)):
         plt.show()
         
         #plot the comparison with the shuffled population
-        #fig,ax = utilities.plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
-        
-        #plot replay vs no replay for each method and the overlap
-        preplaytypes= ['scoring1','scoring2','overlap']
-        pmethods = [method1,method2,'overlap']
-        pcolors = [color1,color2,color2]
-        pplotalpha = [1,1,0.5]
-        for p in range(len(preplaytypes)):
+        fig,ax = utilities.plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
+        if savefigs:
+            plt.savefig(figurefolder+"Fig_8_"+method2+"stats.svg")
             
-            replaytypes= [preplaytypes[p],'none']
-            methods = [pmethods[p],'none']
-            colors = [pcolors[p],'white']
-            plotalpha = [pplotalpha[p],1]
-            
-            fig,ax = utilities.plot_pfc_stats(allpfc,scoring1,scoring2,replaytypes,methods,colors,plotalpha,pfc_settings)
-            if savefigs:
-                plt.savefig(figurefolder+"Fig_8_"+method2+"stats.svg")
-                
     """ plotting examples of decoded events """        
     if plotexamples:
         #open the fitted lines
